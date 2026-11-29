@@ -6,6 +6,7 @@
 \usepackage{booktabs,array,multirow,makecell}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
 \usepackage{graphicx,caption,enumitem,placeins,float,flafter}
+\usepackage{flushend}
 \usepackage[expansion=false]{microtype}
 \usepackage{xurl,xcolor}
 \urlstyle{same}
@@ -36,10 +37,10 @@
 \cortext[cor1]{Corresponding author.}
 \address[ustb]{Department of Control Science and Engineering, University of Science and Technology Beijing, No. 30 Xueyuan Road, Haidian District, Beijing 100083, China}
 \begin{abstract}
-Advanced semiconductor manufacturing requires high throughput and complex process recipes. Schedules for rotating-chamber cluster tools must balance batch makespan and process quality within a limited computation time. All four chamber positions must be occupied during processing. The same physical auxiliary wafers fill unused positions in production and occupy the chamber during cleaning. Their loading and unloading order affects both the time at which product wafers return to their load ports and how long they wait in the chamber, making it harder to allocate resources and sequence robot operations. We formulate a bi-objective mixed-integer model that minimizes batch makespan and a process objective combining mean nonprocessing residence time, within-recipe variation in residence time, and the shortfall from the chamber contamination threshold at each cleaning, measured in production cycles. For batches of 2, 4, and 8 product wafers split equally between two recipes, the schedules attain the lower bounds on both objectives simultaneously. For the 16-wafer mixed batch, two-stage optimization reduces the mean process objective by 65.14\% relative to makespan-only optimization at the same makespan of 810~s. In the four-wafer mixed-batch ablation, mean makespan falls from 403~s with the hierarchical sequence model (HEM) cut-selection baseline to 398~s with the proposed method. Removing hierarchical refinement of the initial schedule increases the mean to 406.33~s. Pareto fronts show which objective pairs dominate others, and Gantt charts show when wafers occupy each resource.
+For high-throughput production with complex recipes, rotating-chamber cluster tools need schedules that balance makespan and process quality within a limited computation time. Physical auxiliary wafers fill vacant chamber positions during processing and cleaning to maintain full occupancy. Their handling order affects both final product return and in-chamber waiting. We jointly schedule wafer pairing, chamber assignment, auxiliary-wafer reuse and cleaning transfers. The model first minimizes batch makespan, then a process objective combining mean nonprocessing residence time, a penalty on the largest within-recipe residence range and unused production cycles before each cleaning. RL-DMCT (reinforcement learning for dual-source mixed-flow cluster tool scheduling) starts from a structured schedule and adds variable-role features and candidate reranking to the hierarchical sequence model (HEM) for cut selection. For batches of two, four and eight wafers split equally between two recipes, schedules attained the lower bounds on both objectives simultaneously. In both 16-wafer mixed configurations, RL-DMCT achieved the shortest mean makespan among the five methods tested. In the four-wafer mixed batch under front-first unloading, disabling cut reranking or removing hierarchical refinement of the initial schedule increased mean makespan by 5.67 and 8.33~s, respectively. Gantt charts show resource use across batch sizes.
 \end{abstract}
 \begin{keyword}
-Cluster tools \sep Dual-source mixed flow \sep Full-occupancy processing \sep Bi-objective scheduling \sep Reinforcement learning \sep Structured initialization
+Cluster tools \sep Dual-source mixed flow \sep Full-occupancy processing \sep Lexicographic optimization \sep Reinforcement learning \sep Structured initialization
 \end{keyword}
 \end{frontmatter}
 
@@ -57,13 +58,14 @@ This research did not receive any specific grant from funding agencies in the pu
 The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 \section*{Data availability}
-The supplementary data include the 108 threshold records, training logs and checkpoint identifiers. The remaining data supporting the findings will be available from the corresponding author upon reasonable request after publication.
+The supplementary data include the 108 threshold records, the seven conventional-unloading comparisons in Table S1, training logs and checkpoint identifiers. The remaining data supporting the findings will be available from the corresponding author upon reasonable request after publication.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 The authors used OpenAI ChatGPT and Codex to assist with language editing, translation between Chinese and English, literature searches, organizing research materials, \LaTeX{} consistency checks, verification of numerical results, and visualization of experimental results. The authors take responsibility for the manuscript, methods, and results.
 
 \FloatBarrier
 \small
+\linespread{0.98}\selectfont
 \setlength{\bibsep}{0pt}
 \input{ordered-bibliography}
 \end{document}

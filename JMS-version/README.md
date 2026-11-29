@@ -41,6 +41,6 @@
 G:\conda\python.exe -X utf8 JMS-version/tools/build_model4_cn.py
 ```
 
-英文稿、Highlights 和英文投稿包对应 2026 年 11 月 17 日的固定预算版本。正式投稿前需同步本版中文稿的标题、按间隙控制的两阶段求解结果和七幅图。英文包的构建入口为 `tools/build_submission_en.py --render-docx`。[英文稿](JMS_Submission_EN.tex) · [英文投稿包](output/submission/JMS_Submission_EN.zip) · [上传说明](output/submission/UPLOAD_README.txt) · [翻译记录](submission/README.md)
+英文稿、Highlights 和英文投稿包已同步 11 月 29 日中文主稿。表 4 报告五种方法在配对时限内交付的排程，常规卸片下原有的七组比较见补充表 S1。英文包的构建入口为 `tools/build_submission_en.py --render-docx`。[英文稿](JMS_Submission_EN.tex) · [英文投稿包](output/submission/JMS_Submission_EN.zip) · [上传说明](output/submission/UPLOAD_README.txt) · [翻译记录](submission/README.md)
 
 大型原始实验和冻结资产按原策略保留本地。整理稿件时保留原始证据和活动批次。

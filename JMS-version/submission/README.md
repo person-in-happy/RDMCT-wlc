@@ -1,5 +1,23 @@
 # JMS 英文投稿稿审查记录
 
+## 2026 年 11 月 29 日定稿
+
+英文稿已同步当天更新的中文摘要，以及模型、算法、实验、图表、结论和参考文献。英文摘要为 194 词，项目装配器采用 250 词的编辑控制值。已查阅的 JMS 指南存档要求摘要简洁、独立，未给出数值上限，现行指南页面本次返回 403。[英文主稿](../JMS_Submission_EN.tex) · [投稿 PDF](../JMS_Submission_EN.pdf) · [完整投稿包](../output/submission/JMS_Submission_EN.zip)
+
+| 核对项 | 当前稿件 |
+|---|---|
+| 逻辑回译 | 从英文回译首页、正文、图表含义、结论和声明后，与中文主稿对照。修正了批末达到阈值后的清洁、链内与链末的适用条件、转腔与卸片的执行主体、按占用区间分配机械手位置、停滞结束时的实际间隙和工期容差的作用对象。详见[逐节回译与复核](back_translation_zh.md)。 |
+| 主要术语 | 工期对应 *batch makespan*，以最后一片产品返回来源端口为终点。*Tool release* 还计入设备释放前的操作。*Nonprocessing residence time* 指产品腔内的非加工时间，*within-recipe residence range* 在同配方产品间计算。常规先取前侧晶圆对写为 *front-first unloading*。 |
+| 表 4 | 五种配置、三组种子、15 份完整算法参照和 60 次对照。完整方法从历史排程初始化，四种对照从基础构造排程启动。16 片、H=10 时，RL-DMCT 的工期更短，NSGA-II 的工艺目标更低。[正式汇总](../results/table4_archive_ref_20261128b/publication/summary.csv) |
+| 表 5 与补充表 S1 | 表 5 是常规卸片、4 片、H=10 的组件消融。关闭重排和移除初解分层改进使平均工期分别增加 5.67、8.33 s。补充表 S1 单列常规卸片下的七组历史比较，随附说明给出了三种方法的统计口径。[补充表 S1](supplementary_table_S1.csv) |
+| 小批次目标下界 | 模型保留链式产品 6 s 非加工驻留下界、工期投影下界和逐片排程。2、4、8 片等量混合实例分别在 324、397、552 s 工期下达到 3 等效秒。 |
+| 75 片甘特图 | 英文正文保留中间排程的工艺目标 1417.35 等效秒，并说明图 7 所绘排程的工艺目标为 1366.69。两份排程均在 6050 s 回片、6533 s 释放设备。[同一配置的排程核验](../results/chamber_wait_20261126/n75_first_parallel_sync/evidence.json) |
+| 版式和编译 | 中英文各有 36 组编号公式、6 张表、7 幅图和 8 个矢量图件。四张结果表共 61 行数据，正文共 69 个标签、35 篇参考文献。表 1、2 跨双栏并按内容定宽，表 3–5 单栏，表 6 的 12 列跨栏居中。已从平铺源码包独立编译并比对逐页文字。[翻译检查](translation_checks.json) · [构建核验](validation.json) · [页码与表宽](visual_review.json) |
+
+从仓库根目录运行 `python -X utf8 JMS-version/tools/build_submission_en.py --render-docx` 可重建英文主稿、补充材料和投稿包。英文正文与首页分别维护在 [manuscript_body_en.tex](manuscript_body_en.tex) 和 [manuscript_frame_en.tex](manuscript_frame_en.tex)。
+
+## 2026 年 11 月 27 日历史版本
+
 2026 年 11 月 27 日。英文主稿为 [JMS_Submission_EN.tex](../JMS_Submission_EN.tex)，预览见[投稿 PDF](../output/submission/JMS_Submission_EN.pdf)，源文件、图件和投稿附件见[完整交付包](../output/submission/JMS_Submission_EN.zip)。
 
 ## 稿件与研究证据

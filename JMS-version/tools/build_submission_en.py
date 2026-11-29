@@ -108,6 +108,27 @@ def native_word_render():
     (out/'render_checks.json').write_text(json.dumps(checks,indent=2)+'\n','utf-8')
     return checks
 
+def write_supplement(destination):
+    shared = PAPER.parent / 'cie/products/Supplementary_Data.zip'
+    table = PAPER / 'submission/supplementary_table_S1.csv'
+    shared_names = {'threshold_grid.csv', 'checkpoints.csv', 'rl_dmct_s_training.csv',
+                    'hem_training.csv', 'README.txt'}
+    table_guide = """Supplementary Table S1. Conventional unloading
+supplementary_table_S1.csv gives seven equal-mix batch configurations under the front-pair-first unloading rule. Products is the number of product wafers. H is the chamber contamination threshold in production cycles. Batch makespan is measured in seconds and the process objective in equivalent seconds. Values retain the numerical precision of the archived results.
+
+The makespan-only columns give the mean of each objective over solver seeds 1, 2 and 3 when optimizing makespan alone. The minimum-process-objective columns give the two objectives of one feasible schedule attaining the global process-objective lower bound under conventional unloading. The makespan belongs to that schedule and may differ across schedules attaining the same process objective.
+
+The two-stage RL-DMCT columns give means over the same three seeds, paired with the makespan-only runs. Each stage uses a 1% relative gap target. The second stage retains the first-stage makespan cap and discrete structure and optimizes synchronized handling and event times. The 16-wafer runs for each configuration share the shortest verified starting schedule in the feasible pool and a common makespan lower bound. Table 4 in the manuscript uses a separate comparison protocol that permits both terminal unloading orders.
+"""
+    with zipfile.ZipFile(shared) as original, zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED) as output:
+        assert original.testzip() is None and set(original.namelist()) == shared_names
+        for name in original.namelist():
+            data = original.read(name)
+            if name == 'README.txt':
+                data = (data.decode('utf-8-sig').rstrip() + '\n\n' + table_guide).encode('utf-8')
+            output.writestr(name, data)
+        output.write(table, table.name)
+
 def package(pdf):
     from assemble_submission_en import environments
     text=(PAPER/(NAME+'.tex')).read_text('utf-8');flat=re.sub(r'\\graphicspath\{[^\n]+',lambda _:r'\graphicspath{{./}}',text)
@@ -128,11 +149,8 @@ def package(pdf):
         sources[name+'.pdf']=path.read_bytes()
         shutil.copyfile(path,OUT/(name+'.pdf'))
     figure_count=len(stems)
-    supplement=PAPER.parent/'cie/products/Supplementary_Data.zip'
-    with zipfile.ZipFile(supplement) as archive:
-        assert archive.testzip() is None
-        assert {'threshold_grid.csv','checkpoints.csv','rl_dmct_s_training.csv','hem_training.csv','README.txt'} == set(archive.namelist())
-    shutil.copyfile(supplement,OUT/supplement.name)
+    supplement = OUT / 'Supplementary_Data.zip'
+    write_supplement(supplement)
     source_zip=OUT/'JMS_LaTeX_Source.zip'
     with zipfile.ZipFile(source_zip,'w',zipfile.ZIP_DEFLATED) as z:
         for name,data in sources.items():z.writestr(name,data)
