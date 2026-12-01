@@ -12,6 +12,24 @@ from beam_search import (
 )
 
 
+@pytest.mark.parametrize("module_name", ["pointer_net", "pointer_net_end_token"])
+def test_attention_when_source_length_equals_beam_width(module_name):
+    from importlib import import_module
+
+    attention = import_module(module_name).Attention(8, use_cuda=False)
+    # Two cuts plus the end token give three source positions in a width-three beam.
+    raw = torch.randn(3, 3, 8, requires_grad=True)
+    query = torch.randn(3, 8, requires_grad=True)
+    projected = attention.encode_ref(raw)
+    _, inference_scores = attention(query, raw)
+    _, training_scores = attention(query, projected, encoded=True)
+    expected = attention.score(query, projected)
+    torch.testing.assert_close(inference_scores, expected)
+    torch.testing.assert_close(training_scores, expected)
+    gradients = torch.autograd.grad(training_scores.sum(), (raw, query))
+    assert all(torch.isfinite(gradient).all() for gradient in gradients)
+
+
 def test_beam_accumulates_joint_log_probability():
     beam = Beam(size=2, steps=2, device="cpu")
     # Two already-live prefixes. Adding raw probabilities would prefer

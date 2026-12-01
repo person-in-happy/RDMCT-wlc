@@ -129,15 +129,15 @@ class Attention(nn.Module):
             logits = u
         return logits
 
-    def forward(self, query, ref):
+    def forward(self, query, ref, *, encoded=False):
         """
         Args: 
             query: is the hidden state of the decoder at the current
                 time step. batch x dim
             ref: the set of hidden states from the encoder. 
-                sourceL x batch x hidden_dim
+                sourceL x batch x hidden_dim, or batch x hidden_dim x sourceL when encoded.
         """
-        if ref.dim() == 3 and ref.size(0) == query.size(0):
+        if encoded:
             e = ref
             if query.requires_grad:
                 logits = checkpoint(self.score, query, e, use_reentrant=False)
@@ -212,12 +212,12 @@ class Decoder(nn.Module):
             
             g_l = hy
             for i in range(self.n_glimpses):
-                ref, logits = self.glimpse(g_l, glimpse_ref)
+                ref, logits = self.glimpse(g_l, glimpse_ref, encoded=True)
                 logits, logit_mask = self.apply_mask_to_logits(step, logits, logit_mask, prev_idxs)
                 # [batch_size x h_dim x sourceL] * [batch_size x sourceL x 1] = 
                 # [batch_size x h_dim x 1]
                 g_l = torch.bmm(ref, self.sm(logits).unsqueeze(2)).squeeze(2) 
-            _, logits = self.pointer(g_l, context) # logits 代表基于context vector 的概率分布
+            _, logits = self.pointer(g_l, pointer_ref, encoded=True) # logits 代表基于context vector 的概率分布
             
             logits, logit_mask = self.apply_mask_to_logits(step, logits, logit_mask, prev_idxs)
             log_probs = F.log_softmax(logits, dim=1)
@@ -225,7 +225,6 @@ class Decoder(nn.Module):
             return hy, cy, probs, log_probs, logit_mask
     
         batch_size = context.size(1)
-        context = pointer_ref
         outputs = [] if collect_pointer_probs else None
         logprob = torch.zeros((batch_size, 1), device=self.pointer.v.device)
         steps = range(max_length)  # or until terminating symbol ?
