@@ -8,7 +8,7 @@ PAPER = Path(__file__).resolve().parents[1]
 CN = PAPER / "JMS_Review_CN.tex"
 BODY = PAPER / "submission/manuscript_body_en.tex"
 FRAME = PAPER / "submission/manuscript_frame_en.tex"
-REVIEWED_CN = "5aff4ce497325c27268260841b55d0deebefca2d87f878e47bafcb3c03552e24"
+REVIEWED_CN = "146017b654b177ba5fc81690a6145b57e1bdddae5ae6cc12edc1588a6608d23d"
 
 
 def environments(source, kind):

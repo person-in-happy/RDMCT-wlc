@@ -111,9 +111,14 @@ def native_word_render():
 def write_supplement(destination):
     shared = PAPER.parent / 'cie/products/Supplementary_Data.zip'
     table = PAPER / 'submission/supplementary_table_S1.csv'
+    note, _ = compile_tex(PAPER / 'submission/supplementary_note_S1.tex',
+                          BUILD / 'supplementary_note')
+    shutil.copyfile(note, PAPER / 'output/pdf' / note.name)
     shared_names = {'threshold_grid.csv', 'checkpoints.csv', 'rl_dmct_s_training.csv',
                     'hem_training.csv', 'README.txt'}
-    table_guide = """Supplementary Table S1. Conventional unloading
+    table_guide = """Supplementary Note S1. The accompanying supplementary_note_S1.pdf gives small-batch lower bounds, additional comparisons and cut-selection training settings.
+
+Supplementary Table S1. Conventional unloading
 supplementary_table_S1.csv gives seven equal-mix batch configurations under the front-pair-first unloading rule. Products is the number of product wafers. H is the chamber contamination threshold in production cycles. Batch makespan is measured in seconds and the process objective in equivalent seconds. Values retain the numerical precision of the archived results.
 
 The makespan-only columns give the mean of each objective over solver seeds 1, 2 and 3 when optimizing makespan alone. The minimum-process-objective columns give the two objectives of one feasible schedule attaining the global process-objective lower bound under conventional unloading. The makespan belongs to that schedule and may differ across schedules attaining the same process objective.
@@ -128,6 +133,7 @@ The two-stage RL-DMCT columns give means over the same three seeds, paired with 
                 data = (data.decode('utf-8-sig').rstrip() + '\n\n' + table_guide).encode('utf-8')
             output.writestr(name, data)
         output.write(table, table.name)
+        output.write(note, note.name)
 
 def package(pdf):
     from assemble_submission_en import environments

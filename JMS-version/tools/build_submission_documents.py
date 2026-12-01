@@ -13,7 +13,7 @@ KEYWORDS = [k.strip() for k in re.search(r'\\begin\{keyword\}(.*?)\\end\{keyword
 HIGHLIGHTS = [
  'Production and chamber cleaning compete for the same reusable auxiliary wafers.',
  'With flexible unloading, 2-, 4- and 8-wafer mixed batches attain both bounds.',
- 'With historical starts, RL-DMCT had the shortest mean makespans for 16 wafers.',
+ 'RL-DMCT lowered the process objective at equal mean makespans in 16-wafer batches.',
  'Cut reranking shortened mean makespan by 5.67 seconds in the four-wafer ablation.'
 ]
 COI='The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.'
@@ -28,7 +28,7 @@ COVER = [
  ('Normal',f'Please consider our research article, "{TITLE}," for publication in the Journal of Manufacturing Systems.'),
  ('Normal','In a semiconductor cluster tool, a chamber can start processing only when all four positions are occupied. The same reusable wafers fill empty positions in production and occupy the chamber during cleaning. The order in which the robot unloads the pairs determines when products leave the chamber and return to their load ports. It also determines when auxiliary wafers become available for the next operation.'),
  ('Normal','Our model connects wafer pairing and chamber assignment to the actions of the robots and load locks. Allowing the chamber to turn and unload the rear product pair first at the end of a chain yields schedules that attain both objective bounds for equal-mix batches of two, four and eight products.'),
- ('Normal','RL-DMCT started from verified historical schedules and maintained the shortest mean makespan of the five methods in both 16-wafer configurations. The four comparison methods started from the same basic construction for each configuration. At a cleaning threshold of ten production cycles, RL-DMCT completed the batch in 810 seconds on average, compared with 1376.67 seconds for NSGA-II. NSGA-II achieved the lower mean process objective, 24.08 versus 457.62 equivalent seconds.'),
+ ('Normal','RL-DMCT and three comparison methods started from the same structured schedule for each solver seed. In both 16-wafer configurations, all four methods achieved the same mean makespan. At a cleaning threshold of three production cycles, the mean process objective was 749.79 equivalent seconds with RL-DMCT and 2175.21 with each comparison method.'),
  ('Normal','The distinction between product completion and tool release matters when scheduling the next batch. In a 75-product schedule, the last product returns at 6050 seconds, while cleaning and auxiliary returns keep the tool occupied until 6533 seconds. The wafer-level schedules identify the resources responsible for this difference.'),
  ('Normal','Thank you for considering the manuscript.'),
  ('Normal','Sincerely,'),
