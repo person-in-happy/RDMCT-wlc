@@ -1,48 +1,46 @@
 % !TeX program = pdflatex
-\documentclass[final,5p,times,twocolumn]{elsarticle}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{amsmath,amssymb,mathtools}
-\usepackage{booktabs,array,multirow,makecell}
-\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
-\usepackage{graphicx,caption,enumitem,placeins,float,flafter}
-\usepackage{flushend}
+% Elsevier CAS double-column template, v2.4 (2024-05-04).
+\PassOptionsToPackage{hyperfootnotes=false}{hyperref}
+\documentclass[a4paper,fleqn]{cas-dc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{mathtools,enumitem,placeins,flafter,flushend}
 \usepackage[expansion=false]{microtype}
-\usepackage{xurl,xcolor}
+\usepackage{xurl}
 \urlstyle{same}
-\definecolor{JMSCiteBlue}{HTML}{0072B2}
-\usepackage[colorlinks=true,citecolor=JMSCiteBlue,linkcolor=JMSCiteBlue,urlcolor=JMSCiteBlue]{hyperref}
-\pdfstringdefDisableCommands{\def\corref#1{}}
+\newcolumntype{Z}[1]{>{\centering\arraybackslash}m{#1}}
 \graphicspath{{./}}
 \setlength{\emergencystretch}{3em}
-\setcounter{topnumber}{2}
-\setcounter{dbltopnumber}{3}
-\renewcommand{\topfraction}{0.90}
-\renewcommand{\dbltopfraction}{0.80}
-\renewcommand{\textfraction}{0.10}
-\renewcommand{\floatpagefraction}{0.85}
-\renewcommand{\dblfloatpagefraction}{0.85}
-\captionsetup{font=small,labelfont=bf,labelsep=space}
-\journal{Journal of Manufacturing Systems}
-\biboptions{numbers,sort&compress}
-\hypersetup{pdftitle={Bi-objective scheduling of dual-source mixed-flow rotating-chamber cluster tools under full-occupancy processing},pdfauthor={Lincong Wei; Lizhen Shao; Wei Wang}}
+
+\ExplSyntaxOn
+% Place the keyword box to the left of the abstract, as in the CAS front matter.
+\AddToHook{env/keywords/after}{\box_gset_wd:Nn \g_stm_key_box { 0pt }}
+\cs_new_eq:NN \jms_print_orcid: \printorcid
+\cs_set_protected:Npn \printorcid
+  { \seq_if_empty:NF \g_stm_orcid_seq { \jms_print_orcid: } }
+\ExplSyntaxOff
+
 \begin{document}
-\raggedbottom
-\begin{frontmatter}
-\title{Bi-objective scheduling of dual-source mixed-flow rotating-chamber cluster tools under full-occupancy processing}
-\author[ustb]{Lincong Wei}
-\author[ustb]{Lizhen Shao\corref{cor1}}
+\shorttitle{Bi-objective scheduling of dual-source mixed-flow rotating-chamber cluster tools}
+\shortauthors{L. Wei et al.}
+\title[mode=title]{Bi-objective scheduling of dual-source mixed-flow rotating-chamber cluster tools under full-occupancy processing}
+\author[1]{Lincong Wei}
+\author[1]{Lizhen Shao}
+\cormark[1]
 \ead{lshao@ustb.edu.cn}
-\author[ustb]{Wei Wang}
-\cortext[cor1]{Corresponding author.}
-\address[ustb]{Department of Control Science and Engineering, University of Science and Technology Beijing, No. 30 Xueyuan Road, Haidian District, Beijing 100083, China}
+\author[1]{Wei Wang}
+\affiliation[1]{organization={Department of Control Science and Engineering, University of Science and Technology Beijing},
+  addressline={No. 30 Xueyuan Road, Haidian District},city={Beijing},postcode={100083},country={China}}
+\cortext[1]{Corresponding author.}
 \begin{abstract}
 Rotating-chamber cluster tools processing complex recipes require schedules that balance throughput and process quality within limited computation time. Auxiliary wafers maintain full occupancy during processing and cleaning. Their handling order affects final product return and in-chamber waiting. We jointly schedule wafer pairing, chamber assignment, auxiliary-wafer reuse and cleaning transfers. The model first minimizes batch makespan, then a process objective combining mean nonprocessing residence time, a penalty on the largest within-recipe residence range and unused production cycles before each cleaning. RL-DMCT (reinforcement learning for dual-source mixed-flow cluster tool scheduling) starts from a structured schedule and adds variable-role features and candidate reranking to the hierarchical sequence model (HEM) for cut selection. Under front-first unloading, we varied the two gap thresholds for batches of 2, 4, 8 and 16 wafers. For all three recipe configurations, makespan and the process objective showed the widest ranges at 16 wafers. In both 16-wafer mixed configurations, all four methods had the same mean makespan, and RL-DMCT had the lowest mean process objective. In the four-wafer mixed batch under front-first unloading, disabling cut reranking or removing hierarchical refinement of the initial schedule increased mean makespan by 5.67 and 8.27~s, respectively. Gantt charts show resource use across batch sizes.
 \end{abstract}
-\begin{keyword}
+\begin{keywords}
 Cluster tools \sep Dual-source mixed flow \sep Full-occupancy processing \sep Lexicographic optimization \sep Reinforcement learning \sep Structured initialization
-\end{keyword}
-\end{frontmatter}
+\end{keywords}
+\maketitle
+\hypersetup{pdfcreator={Elsevier CAS double-column template (cas-dc)},
+  pdfauthor={Lincong Wei, Lizhen Shao, Wei Wang},
+  pdfsubject={Bi-objective scheduling of rotating-chamber cluster tools}}
 
 \section{Introduction}
 
@@ -52,7 +50,7 @@ Multi-finger robots can carry several wafers per transfer~\citep{gu2024applied,g
 
 For films that are difficult to remove, such as carbon-containing films, a wafer must cover each chamber position during processing to protect the supports. Auxiliary wafers fill vacancies and receive the deposit. They are reusable and do not count toward product output, but their handling consumes robot and chamber time. Product wafers leave a cassette at an atmospheric load port (LP), pass through an aligner (AL) and enter the vacuum region through the upper LL. They return through the lower LL to their original cassette after processing. The two locks operate independently and have two slots each. Single-source tools also draw auxiliary wafers from atmospheric storage. In dual-source tools, auxiliaries arrive from vacuum storage and join products from the atmospheric side in the chambers (Fig.~\ref{fig:system-zh-new}).
 
-\begin{figure}[t]
+\begin{figure}[pos=t]
 \centering
 \includegraphics[width=\linewidth]{Figure1}
 \caption{Dual-source rotating-chamber cluster tool layout and wafer routes}
@@ -85,13 +83,13 @@ We jointly schedule product processing, auxiliary-wafer borrowing and return, an
 
 The model takes operation durations, resource capacities, residence limits, a contamination threshold and an auxiliary-wafer inventory as inputs. It assigns resources and schedules the start and end of each wafer operation. Tables~\ref{tab:symbol-cn-a} and~\ref{tab:symbol-cn-b} define the inputs and principal variables. Times are in seconds, and counts refer to wafers, pairs or cycles. All continuous and integer variables are nonnegative.
 
-\begin{table*}[!tp]
+\begin{table*}[pos=!tp]
 \centering\normalsize
 \caption{Input parameters and sets}
 \label{tab:symbol-cn-a}
 \renewcommand{\arraystretch}{1.06}
 \setlength{\tabcolsep}{8pt}
-\begin{tabular}{@{}cC{.60\textwidth}@{}}
+\begin{tabular}{@{}cZ{.60\textwidth}@{}}
 \toprule
 Symbol & Definition\\\midrule
 $\mathcal J,\mathrm{Pjob}_j$ & Jobs $\mathcal J=\{1,\ldots,J\}$ and products in job $j$\\
@@ -117,13 +115,13 @@ $\delta,\gamma$ & Time scale for the squared residence range (s) and weight per 
 \end{tabular}
 \end{table*}
 
-\begin{table*}[!tp]
+\begin{table*}[pos=!tp]
 \centering\normalsize
 \caption{Principal decision and auxiliary variables}
 \label{tab:symbol-cn-b}
 \renewcommand{\arraystretch}{1.06}
 \setlength{\tabcolsep}{8pt}
-\begin{tabular}{@{}ccC{.51\textwidth}@{}}
+\begin{tabular}{@{}ccZ{.51\textwidth}@{}}
 \toprule
 Symbol & Type & Definition\\\midrule
 $x_{j\ell pr}$ & Binary decision & Assign a product of job $j$ at LP $\ell$ to position $(p,r)$. Defined only for $N_{j\ell}>0$\\
@@ -170,7 +168,7 @@ Equation~\eqref{eq:source-membership-cn} assigns exactly one source region to ea
 
 In the single-source configuration, the ATR can take an auxiliary wafer directly from storage to the upper LL. If paired with a product for joint entry, the ATR holds the auxiliary while the product is aligned and places both in the upper LL together (Fig.~\ref{fig:single-source-cn}). The VTR transfers the auxiliary between the load locks and the chamber. After processing, the ATR returns it from the lower LL to storage. In the dual-source configuration the VTR transfers auxiliary wafers directly between vacuum storage and a chamber.
 
-\begin{figure}[!htbp]
+\begin{figure}[pos=!htbp]
 \centering
 \includegraphics[width=\linewidth]{Figure2}
 \caption{Single-source rotating-chamber cluster tool layout and wafer routes}
@@ -320,7 +318,7 @@ For joint entry, the ATR already holds the auxiliary when the product is placed 
 \noindent\textbf{Production modes and consecutive occupancy.}
 Figure~\ref{fig:chain-zh} shows the regular chain operations and both unloading orders at the end of a chain. At the end of a chain, a front pair containing a product must be unloaded first. If the front pair contains only auxiliaries and the rear pair contains a product, a half-turn can bring the rear pair forward for unloading. A second half-turn brings the auxiliaries back for unloading. Figure~\ref{fig:parallel-zh} shows the regular parallel-processing sequence.
 
-\begin{figure}[t]
+\begin{figure}[pos=t]
 \centering
 \includegraphics[width=.87\linewidth]{Figure3a}\\[-1mm]
 {\small (a) Loading, unloading and rotation during chain processing}\\[1mm]
@@ -330,7 +328,7 @@ Figure~\ref{fig:chain-zh} shows the regular chain operations and both unloading 
 \label{fig:chain-zh}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[pos=t]
 \centering
 \includegraphics[width=\linewidth]{Figure4}
 \caption{Event sequence for $4\times1$ parallel processing}
@@ -339,14 +337,14 @@ Figure~\ref{fig:chain-zh} shows the regular chain operations and both unloading 
 
 Binary variables $A_{pcq}$ and $Z_{pcq}$ mark the first and last cycles that pair $p$ occupies in chamber $c$, respectively. Variables $A^\psi_{pcq}$ and $Z^\psi_{pcq}$ mark those cycles for product-containing $2\times2$ pairs. Using the boundary conditions $X_{pc0}=X_{pc,Q_{\max}+1}=A_{pc,Q_{\max}+1}=0$ and substituting $A_{pc1}=X_{pc1}$ gives
 \begin{equation}
-\begin{aligned}
-A_{pcq}&\ge X_{pcq}-X_{pc,q-1}, &A_{pcq}&\le X_{pcq},\\
-A_{pcq}&\le1-X_{pc,q-1},\\
-Z_{pcq}&=X_{pcq}-X_{pc,q+1}+A_{pc,q+1},\\
-\sum_{c,q}X_{pcq}&=v_p+F_p^{\psi}, &\sum_{c,q}A_{pcq}&=v_p,\\
-A^{\psi}_{pcq}&=X_{pcq}-Z_{pcq}, &Z^{\psi}_{pcq}&=X_{pcq}-A_{pcq},\\
-\sum_pA^{\psi}_{pcq}&\le1, &\sum_pZ^{\psi}_{pcq}&\le1.
-\end{aligned}
+\begin{gathered}
+A_{pcq}\ge X_{pcq}-X_{pc,q-1},\qquad A_{pcq}\le X_{pcq},\\
+A_{pcq}\le1-X_{pc,q-1},\\
+Z_{pcq}=X_{pcq}-X_{pc,q+1}+A_{pc,q+1},\\
+\sum_{c,q}X_{pcq}=v_p+F_p^{\psi},\qquad \sum_{c,q}A_{pcq}=v_p,\\
+A^{\psi}_{pcq}=X_{pcq}-Z_{pcq},\qquad Z^{\psi}_{pcq}=X_{pcq}-A_{pcq},\\
+\sum_pA^{\psi}_{pcq}\le1,\qquad \sum_pZ^{\psi}_{pcq}\le1.
+\end{gathered}
 \label{eq:cycle-exposures-cn}
 \end{equation}
 Equation~\eqref{eq:cycle-exposures-cn} makes each active pair enter a chamber once and occupy one or two consecutive cycles. The first three inequalities give $A_{pcq}=X_{pcq}(1-X_{pc,q-1})$. Together with the last-cycle indicator they imply $\sum_{c,q}Z_{pcq}=\sum_{c,q}A_{pcq}=v_p$. A product-containing $4\times1$ pair receives one treatment. A product-containing $2\times2$ pair receives two consecutive treatments in the same chamber. Auxiliary-only filler pairs and cleaning pairs each participate in one cycle.
@@ -395,14 +393,12 @@ A_{pcq}=1,\ f_{pcq}=1\ \Rightarrow\quad
 \end{equation}
 When both pairs leave, let $F$ and $B'$ be the front and rear pairs at the end of processing, $u_F,u_{B'}$ their unloads and $R$ the half-turn between unloads. Binary $b_{cq}$ selects a rotation before the first unload. Its eligibility conditions are $b_{cq}\le\upsilon_{cq}$ and, for every $p$, $b_{cq}\le2-f_{pcq}-F_p$ and $b_{cq}\le1-X_{pcq}+f_{pcq}+F_p$. Thus $b_{cq}=1$ is allowed only with auxiliaries alone in front and a product at the rear. It activates an additional half-turn $R_0$ of duration $r_c$ with the chamber full. Let $P$ denote processing in this cycle and $a\prec b$ mean $e_a\le s_b$. The two terminal sequences and the within-chain exchange satisfy
 \begin{equation}
-\begin{aligned}
-\upsilon_{cq}=1,\ b_{cq}=0:\quad
-   &P\prec u_F\prec R\prec u_{B'},\\
-\upsilon_{cq}=1,\ b_{cq}=1:\quad
-   &P\prec R_0\prec u_{B'}\prec R\prec u_F,\\
-Z_{pcq}=1,\ f_{pcq}=0,\ \upsilon_{cq}=0:\quad
-   & (c,q+1,\mathrm{rot-})\prec(p,\mathrm{unload}).
-\end{aligned}
+\begin{gathered}
+\upsilon_{cq}=1,\ b_{cq}=0:\quad P\prec u_F\prec R\prec u_{B'},\\
+\upsilon_{cq}=1,\ b_{cq}=1:\quad P\prec R_0\prec u_{B'}\prec R\prec u_F,\\
+Z_{pcq}=1,\ f_{pcq}=0,\ \upsilon_{cq}=0:\\
+ (c,q+1,\mathrm{rot-})\prec(p,\mathrm{unload}).
+\end{gathered}
 \label{eq:cycle-unload-cn}
 \end{equation}
 Each half-turn exchanges the front and rear sides and occupies the chamber throughout. When the second sequence shortens the wait of a rear product, the auxiliary pair must still rotate back to the accessible side and be unloaded before new wafers enter.
@@ -682,7 +678,7 @@ Table~\ref{tab:certified-grid-cn} examines how the two gap thresholds affect the
 
 The makespan threshold $\bar g_A$ determines when to hand off the pairing and resource order. The process-objective threshold $\bar g_B$ specifies the relative gap at which Stage~2 may stop within that structure. Both thresholds take values of $10\%$, $1\%$, and $0.01\%$, giving nine combinations per instance. Stage~1 used the first qualifying schedule on the search trajectory for solver seed~1 or recovered a qualifying handoff from an existing feasible schedule and a valid bound. For eight and 16 wafers, relaxations retaining product handling or processing patterns supplied makespan lower bounds. A feasible schedule from seed~2 initialized the seed-1 search for the eight-wafer mixed batch. With the handoff structure fixed, Stage~2 returned an existing schedule if its gap already met the threshold and otherwise reoptimized the timing.
 
-\begin{table}[!t]
+\begin{table}[pos=!t]
 \centering\footnotesize
 \caption{Gap thresholds and outcomes with front-first unloading}
 \label{tab:certified-grid-cn}
@@ -758,7 +754,7 @@ The relative gap thresholds were $0.01\%$ for makespan and $1\%$ for the process
 
 Each comparator's time limit was the actual RL-DMCT runtime for the same configuration and seed. We evaluated both objectives on the schedule returned by each run. The table reports three-seed means for makespan $f_A$ and actual runtime $t$ in seconds and for the process objective $f_B$ in equivalent seconds. Of the 45 comparator runs, 31 stopped early on a stalling criterion and 14 used the full time allowance.
 
-\begin{table}[!tbp]\centering\footnotesize
+\begin{table}[pos=!tbp]\centering\footnotesize
 \caption{Objective values and stopping times for mixed batches}
 \label{tab:matched-objectives-cn}
 \setlength{\tabcolsep}{2.2pt}
@@ -802,7 +798,7 @@ Table~\ref{tab:mixed-ablation-cn} examines the contributions of structured initi
 
 RL-DMCT used a $1\%$ gap in each stage and fixed the scheduling structure at handoff. Each comparator matched the runtime of RL-DMCT for solver seeds 1, 2 and 3 (1343.435, 2097.866 and 2835.087~s, respectively). For seed~3, the two ablated variants and HEM had time left after optimizing the timing within their handoff structures. Each restarted the makespan search from its own schedule with a zero gap target. After each improvement in makespan, it optimized the process objective within the new handoff structure. We recorded the shortest makespan found within budget and the lowest process objective at that makespan. The table reports means and sample standard deviations for the two objectives and means for runtime and cut-selection rounds.
 
-\begin{table}[!tbp]\centering\footnotesize
+\begin{table}[pos=!tbp]\centering\footnotesize
 \caption{Four-wafer mixed-batch ablation with front-first unloading ($H=10$)}
 \label{tab:mixed-ablation-cn}
 \setlength{\tabcolsep}{2.5pt}
@@ -821,7 +817,7 @@ Disabling reranking increased mean makespan from 398.00 to 403.67~s and the mean
 \subsection{Auxiliary inventory, cleaning thresholds and schedule construction for larger batches}
 \label{sec:coverage-scale-cn}
 
-\begin{table*}[t]\centering\small
+\begin{table*}[pos=t]\centering\small
 \caption{Schedule construction and fixed-order timing for 25-, 50- and 75-wafer batches}
 \label{tab:scale-review-cn}
 \setlength{\tabcolsep}{3.8pt}
@@ -844,7 +840,7 @@ For the 25-wafer batch at $H=3$, increasing the auxiliary inventory from four to
 
 Four load ports supply the wafers, which share two chambers and the vacuum transfer robot. The four-wafer $4\times1$ instance uses $H=10$. The 16-wafer $4\times1$ and 75-wafer mixed instances use $H=3$. All three have eight auxiliary wafers.
 
-\begin{figure}[!tbp]\centering
+\begin{figure}[pos=!tbp]\centering
 \includegraphics[width=\linewidth]{Figure5}
 \caption{Auxiliary-wafer loading and product return in the four-wafer $4\times1$ schedule}
 \label{fig:small-optimal-gantt-cn}
@@ -852,7 +848,7 @@ Four load ports supply the wafers, which share two chambers and the vacuum trans
 
 Each port supplies one product wafer. Sending one product pair to each chamber lets the two 180~s production cycles overlap (Fig.~\ref{fig:small-optimal-gantt-cn}). In both chambers the robot places the auxiliary pair first, places the product pair last and removes the product pair as soon as processing ends. All four products therefore have zero nonprocessing residence. The process objective falls from 45 equivalent seconds under the original handling order to zero at the same makespan of 397~s. During each of the two remaining 3~s waits in CH3, only auxiliary wafers are present.
 
-\begin{figure}[!tbp]\centering
+\begin{figure}[pos=!tbp]\centering
 \includegraphics[width=\linewidth]{Figure6}
 \caption{Resource occupancy over two production cycles per chamber in the 16-wafer $4\times1$ schedule}
 \label{fig:current-defaults-gantt-cn}
@@ -860,7 +856,7 @@ Each port supplies one product wafer. Sending one product pair to each chamber l
 
 The 16 products fill four production cycles, two per chamber (Fig.~\ref{fig:current-defaults-gantt-cn}). Changing the robot service order shortens the time each chamber stands empty between cycles from 133 to 103~s in CH2 and from 122 to 101~s in CH3. The last product returns at 896~s, down from 920~s. Mean nonprocessing residence remains 6~s and the within-recipe range remains 12~s, giving a process objective of 78 equivalent seconds. The tool is released at 914~s after the load lock resets.
 
-\begin{figure}[!tbp]\centering
+\begin{figure}[pos=!tbp]\centering
 \includegraphics[width=\linewidth]{Figure7}
 \caption{Production, chamber cleaning and tool release in the 75-wafer mixed schedule}
 \label{fig:scale75-mixed-cn}

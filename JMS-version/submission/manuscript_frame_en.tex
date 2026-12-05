@@ -1,55 +1,60 @@
 % !TeX program = pdflatex
-\documentclass[final,5p,times,twocolumn]{elsarticle}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{amsmath,amssymb,mathtools}
-\usepackage{booktabs,array,multirow,makecell}
-\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
-\usepackage{graphicx,caption,enumitem,placeins,float,flafter}
-\usepackage{flushend}
+% Elsevier CAS double-column template, v2.4 (2024-05-04).
+\PassOptionsToPackage{hyperfootnotes=false}{hyperref}
+\AddToHook{package/hyperref/before}{\RequirePackage{float}}
+\documentclass[a4paper,fleqn]{cas-dc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{mathtools,enumitem,placeins,flushend,pdflscape,algorithm,algpseudocode,multirow,makecell}
 \usepackage[expansion=false]{microtype}
-\usepackage{xurl,xcolor}
+\raggedend
+\usepackage{xurl}
+% Use the scalable outline fonts for the template's sans-serif table text.
+\renewcommand{\sfdefault}{lmss}
 \urlstyle{same}
-\definecolor{JMSCiteBlue}{HTML}{0072B2}
-\usepackage[colorlinks=true,citecolor=JMSCiteBlue,linkcolor=JMSCiteBlue,urlcolor=JMSCiteBlue]{hyperref}
-\pdfstringdefDisableCommands{\def\corref#1{}}
-\graphicspath{{figures/submission_en/}}
+\newcolumntype{Z}[1]{>{\centering\arraybackslash}m{#1}}
+\graphicspath{{figures/submission_en_current/}}
 \setlength{\emergencystretch}{3em}
-\setcounter{topnumber}{2}
-\setcounter{dbltopnumber}{3}
-\renewcommand{\topfraction}{0.90}
-\renewcommand{\dbltopfraction}{0.80}
-\renewcommand{\textfraction}{0.10}
-\renewcommand{\floatpagefraction}{0.85}
-\renewcommand{\dblfloatpagefraction}{0.85}
-\captionsetup{font=small,labelfont=bf,labelsep=space}
-\journal{Journal of Manufacturing Systems}
-\biboptions{numbers,sort&compress}
-\hypersetup{pdftitle={Bi-objective scheduling of dual-source mixed-flow rotating-chamber cluster tools under full-occupancy processing},pdfauthor={Lincong Wei; Lizhen Shao; Wei Wang}}
+
+\ExplSyntaxOn
+% Place the keyword box to the left of the abstract, as in the CAS front matter.
+\AddToHook{env/keywords/after}{\box_gset_wd:Nn \g_stm_key_box { 0pt }}
+\cs_new_eq:NN \jms_print_orcid: \printorcid
+\cs_set_protected:Npn \printorcid
+  { \seq_if_empty:NF \g_stm_orcid_seq { \jms_print_orcid: } }
+\ExplSyntaxOff
+
 \begin{document}
-\raggedbottom
-\begin{frontmatter}
-\title{Bi-objective scheduling of dual-source mixed-flow rotating-chamber cluster tools under full-occupancy processing}
-\author[ustb]{Lincong Wei}
-\author[ustb]{Lizhen Shao\corref{cor1}}
+\shorttitle{Bi-objective scheduling of dual-source mixed-flow rotating-chamber cluster tools}
+\shortauthors{L. Wei et al.}
+\title[mode=title]{Bi-objective scheduling of dual-source mixed-flow rotating-chamber cluster tools under full-occupancy processing}
+\author[1]{Lincong Wei}
+\author[1]{Lizhen Shao}
+\cormark[1]
 \ead{lshao@ustb.edu.cn}
-\author[ustb]{Wei Wang}
-\cortext[cor1]{Corresponding author.}
-\address[ustb]{Department of Control Science and Engineering, University of Science and Technology Beijing, No. 30 Xueyuan Road, Haidian District, Beijing 100083, China}
+\author[1]{Wei Wang}
+\author[1]{Longfei Wang}
+\affiliation[1]{organization={Department of Control Science and Engineering, University of Science and Technology Beijing},
+  addressline={No. 30 Xueyuan Road, Haidian District},city={Beijing},postcode={100083},country={China}}
+\cortext[1]{Corresponding author.}
 \begin{abstract}
-Rotating-chamber cluster tools processing complex recipes require schedules that balance throughput and process quality within limited computation time. Auxiliary wafers maintain full occupancy during processing and cleaning. Their handling order affects final product return and in-chamber waiting. We jointly schedule wafer pairing, chamber assignment, auxiliary-wafer reuse and cleaning transfers. The model first minimizes batch makespan, then a process objective combining mean nonprocessing residence time, a penalty on the largest within-recipe residence range and unused production cycles before each cleaning. RL-DMCT (reinforcement learning for dual-source mixed-flow cluster tool scheduling) starts from a structured schedule and adds variable-role features and candidate reranking to the hierarchical sequence model (HEM) for cut selection. Under front-first unloading, we varied the two gap thresholds for batches of 2, 4, 8 and 16 wafers. For all three recipe configurations, makespan and the process objective showed the widest ranges at 16 wafers. In both 16-wafer mixed configurations, all four methods had the same mean makespan, and RL-DMCT had the lowest mean process objective. In the four-wafer mixed batch under front-first unloading, disabling cut reranking or removing hierarchical refinement of the initial schedule increased mean makespan by 5.67 and 8.27~s, respectively. Gantt charts show resource use across batch sizes.
+Rotating-chamber cluster tools must meet high throughput targets while maintaining stable processing conditions. Processes that require every chamber position to be occupied use physical auxiliary wafers to fill vacancies. Coordinating these wafers with product wafers becomes more difficult when recipes use different processing modes. We develop a bi-objective scheduling model for a dual-source mixed-flow cluster tool and a solution method that starts from a structured feasible schedule. The method adds variable-role features and candidate-cut reranking to reinforcement-learning-based cut selection. Within a limited computational budget, it first reduces batch makespan and then improves the process objective subject to the resulting makespan bound. The method reaches the makespan lower bound for some small instances. For some mixed-recipe instances, it improves the process objective at the same makespan. Ablation experiments and a decomposition of the process objective show how the algorithm components and scheduling decisions affect these outcomes. Gantt charts illustrate the resulting schedules at different batch sizes.
 \end{abstract}
-\begin{keyword}
+\begin{keywords}
 Cluster tools \sep Dual-source mixed flow \sep Full-occupancy processing \sep Lexicographic optimization \sep Reinforcement learning \sep Structured initialization
-\end{keyword}
-\end{frontmatter}
+\end{keywords}
+\maketitle
+\hypersetup{pdfcreator={Elsevier CAS double-column template (cas-dc)},
+  pdfauthor={Lincong Wei, Lizhen Shao, Wei Wang, Longfei Wang},
+  pdfkeywords={Cluster tools, Dual-source mixed flow, Full-occupancy processing, Lexicographic optimization, Reinforcement learning, Structured initialization},
+  pdfsubject={Bi-objective scheduling of rotating-chamber cluster tools}}
 
 \input{submission/manuscript_body_en}
 
 \section*{CRediT authorship contribution statement}
-\textbf{Lincong~Wei} contributed to software, validation, formal analysis, investigation, data curation, visualization, writing the original draft, project administration, and manuscript review and editing.
-\textbf{Lizhen~Shao} contributed to methodology, formal analysis, investigation, manuscript review and editing, and supervision.
-\textbf{Wei~Wang} contributed to conceptualization, formal analysis, data curation, manuscript review and editing, and supervision.
+\textbf{Lincong Wei:} Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft, Project administration, Writing -- review and editing.
+\textbf{Lizhen Shao:} Methodology, Formal analysis, Investigation, Writing -- review and editing, Supervision.
+\textbf{Wei Wang:} Conceptualization, Formal analysis, Data curation, Writing -- review and editing, Supervision.
+\textbf{Longfei Wang:} Conceptualization, Methodology, Formal analysis.
 
 \section*{Funding}
 This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
@@ -57,15 +62,180 @@ This research did not receive any specific grant from funding agencies in the pu
 \section*{Declaration of competing interest}
 The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
-\section*{Data availability}
-Supplementary Note~S1 gives the small-batch lower-bound derivations, additional comparisons and training settings. The accompanying data include the 108 threshold records, seven conventional-unloading comparisons (Supplementary Table~S1), training logs and checkpoint identifiers. The remaining data supporting the findings will be available from the corresponding author upon reasonable request after publication.
+\section*{Data and research materials availability}
+The instance configurations, gap-threshold experiments and scheduling metrics for individual seeds are reported in this article. Schedule records, training records and checkpoints are available from the corresponding author upon reasonable request.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-The authors used OpenAI ChatGPT and Codex to assist with language editing, translation between Chinese and English, literature searches, organizing research materials, \LaTeX{} consistency checks, verification of numerical results, and visualization of experimental results. The authors take responsibility for the manuscript, methods, and results.
+The authors used OpenAI ChatGPT and Codex to assist with language editing, translation between Chinese and English, literature searches, organizing research materials, checking \LaTeX{} consistency, verifying numerical results and visualizing experimental results. Codex also assisted with English figure labels. The authors review the material prepared with these tools and take responsibility for the manuscript, methods and results.
 
-\FloatBarrier
-\small
-\linespread{0.98}\selectfont
-\setlength{\bibsep}{0pt}
-\input{ordered-bibliography}
+\flushend
+\begin{thebibliography}{99}
+
+\bibitem{xia2016pecvd}
+Xia H, Xiang D, Yang W, Mou P. Multi-model simulation of 300 mm silicon-nitride thin-film deposition by PECVD and experimental verification.
+Surf Coat Technol 2016;297:1--10.
+\url{https://doi.org/10.1016/j.surfcoat.2016.04.034}.
+
+\bibitem{kim2023onstack}
+Kim MH, Hong SJ. Equipment condition monitoring of multiple oxide-nitride stack layer deposition process.
+IEEE Trans Semicond Manuf 2023;36:645--52.
+\url{https://doi.org/10.1109/TSM.2023.3319113}.
+
+\bibitem{pan2018survey}
+Pan CR, Zhou MC, Qiao Y, Wu NQ. Scheduling cluster tools in semiconductor manufacturing: Recent advances and challenges.
+IEEE Trans Autom Sci Eng 2018;15:586--601.
+\url{https://doi.org/10.1109/TASE.2016.2642997}.
+
+\bibitem{gu2024applied}
+Gu L, Wu N, Qiao Y, Zhang S, Li T. Scheduling cluster tools with multi-space process modules and a multi-finger-arm robot in wafer fabrication subject to wafer residency time constraints.
+Appl Sci 2024;14:9490.
+\url{https://doi.org/10.3390/app14209490}.
+
+\bibitem{gu2024multifinger}
+Gu L, Wu N, Qiao Y, Zhang S. Scheduling of {Multi-finger-robotic Cluster Tools} with {Multi-space Process Modules}.
+In: 2024 International Conference on Networking, Sensing and Control ({ICNSC}). IEEE; 2024, p. 1--6.
+\url{https://doi.org/10.1109/ICNSC62968.2024.10760109}.
+
+\bibitem{lee2018waiting}
+Lee JH, Zhao C, Li J, Papadopoulos CT. Analysis, design, and control of {Bernoulli} production lines with waiting time constraints.
+J Manuf Syst 2018;46:208--20.
+\url{https://doi.org/10.1016/j.jmsy.2018.01.001}.
+
+\bibitem{perkinson1994throughput}
+Perkinson TL, McLarty PK, Gyurcsik RS, Cavin RK. Single-wafer cluster tool performance: An analysis of throughput.
+IEEE Trans Semicond Manuf 1994;7:369--73.
+\url{https://doi.org/10.1109/66.311340}.
+
+\bibitem{rostami2002optimal}
+Rostami S, Hamidzadeh B. Optimal scheduling techniques for cluster tools with process-module and transport-module residency constraints.
+IEEE Trans Semicond Manuf 2002;15:341--9.
+\url{https://doi.org/10.1109/TSM.2002.801379}.
+
+\bibitem{wu2010closedform}
+Wu NQ, Zhou MC. A closed-form solution for schedulability and optimal scheduling of dual-arm cluster tools with wafer residency time constraint based on steady schedule analysis.
+IEEE Trans Autom Sci Eng 2010;7:303--15.
+\url{https://doi.org/10.1109/TASE.2008.2008633}.
+
+\bibitem{qiao2012sojourn}
+Qiao Y, Wu NQ, Zhou MC. Petri net modeling and wafer sojourn time analysis of single-arm cluster tools with residency time constraints and activity time variation.
+IEEE Trans Semicond Manuf 2012;25:432--46.
+\url{https://doi.org/10.1109/TSM.2012.2199338}.
+
+\bibitem{qiao2014revisiting}
+Qiao Y, Wu N, Zhou MC. Scheduling of dual-arm cluster tools with wafer revisiting and residency time constraints.
+IEEE Trans Ind Inform 2014;10:286--300.
+\url{https://doi.org/10.1109/TII.2013.2272702}.
+
+\bibitem{wang2020multiple}
+Wang J, Hu H, Pan C, Zhou Y, Li L. Scheduling dual-arm cluster tools with multiple wafer types and residency time constraints.
+IEEE/CAA J Autom Sin 2020;7:776--89.
+\url{https://doi.org/10.1109/JAS.2020.1003150}.
+
+\bibitem{yang2025miptwowafers}
+Yang F, Li C, Zhen L, Zhang C, Wu N. Scheduling residency time-constrained single-armed cluster tools with two-wafer types via mixed integer programming model.
+Expert Syst Appl 2025;288:128209.
+\url{https://doi.org/10.1016/j.eswa.2025.128209}.
+
+\bibitem{wang2025virtualcell}
+Wang J, Liu C, Zhou MC, Abusorrah A. Virtual cell-based scheduling approach to single-robotic-arm cluster tools subject to wafer residency time constraints.
+IEEE Trans Autom Sci Eng 2025;22:240--51.
+\url{https://doi.org/10.1109/TASE.2024.3349380}.
+
+\bibitem{kim2013cleaning}
+Kim H, Kim HJ, Lee JH, Lee TE. Scheduling dual-armed cluster tools with cleaning processes.
+Int J Prod Res 2013;51:3671--87.
+\url{https://doi.org/10.1080/00207543.2012.758392}.
+
+\bibitem{yu2020delay}
+Yu TS, Lee TE. Wafer delay analysis and control of dual-armed cluster tools with chamber cleaning operations.
+Int J Prod Res 2020;58:434--47.
+\url{https://doi.org/10.1080/00207543.2019.1593547}.
+
+\bibitem{li2022conditioncleaning}
+Li C, Yang F, Zhen L. Efficient scheduling approaches to time-constrained single-armed cluster tools with condition-based chamber cleaning operations.
+Int J Prod Res 2022;60:3555--68.
+\url{https://doi.org/10.1080/00207543.2021.1926568}.
+
+\bibitem{qiao2022binary}
+Qiao Y, Lu Y, Li J, Zhang S, Wu N, Liu B. An efficient binary integer programming model for residency time-constrained cluster tools with chamber cleaning requirements.
+IEEE Trans Autom Sci Eng 2022;19:1757--71.
+\url{https://doi.org/10.1109/TASE.2021.3122576}.
+
+\bibitem{eiter2023lex}
+Eiter T, Geibinger T, Musliu N, Oetsch J, Skočovský P, Stepanova D. Answer-set programming for lexicographical makespan optimisation in parallel machine scheduling.
+Theory Pract Log Program 2023;23:1281--306.
+\url{https://doi.org/10.1017/S1471068423000017}.
+
+\bibitem{chen2023photolithography}
+Chen L, Yang W, Qiu K, Dauzère-Pérès S. A lexicographic optimization approach for a bi-objective parallel-machine scheduling problem minimizing total quality loss and total tardiness.
+Comput Oper Res 2023;155:106245.
+\url{https://doi.org/10.1016/j.cor.2023.106245}.
+
+\bibitem{cheng2022assembly}
+Cheng L, Tang Q, Zhang L, Li Z. Inventory and total completion time minimization for assembly job-shop scheduling considering material integrity and assembly sequential constraint.
+J Manuf Syst 2022;65:660--72.
+\url{https://doi.org/10.1016/j.jmsy.2022.10.013}.
+
+\bibitem{zhu2020postprocessing}
+Zhu QH, Qiao Y, Wu NQ, Hou Y. Post-processing time-aware optimal scheduling of single robotic cluster tools.
+IEEE/CAA J Autom Sin 2020;7:597--605.
+\url{https://doi.org/10.1109/JAS.2020.1003069}.
+
+\bibitem{zhu2025failuredeadlock}
+Zhu Q, Yuan J, Wang G, Hou Y. Scheduling a single-arm two-cluster tool with a process module failure subject to wafer residency time constraints.
+IEEE Trans Autom Sci Eng 2025;22:667--79.
+\url{https://doi.org/10.1109/TASE.2023.3275703}.
+
+\bibitem{kim2025noncyclicdeadlock}
+Kim D, Kim HJ. Noncyclic scheduling of cluster tools using deep reinforcement learning.
+IEEE Trans Autom Sci Eng 2025;22:24009--23.
+\url{https://doi.org/10.1109/TASE.2025.3632534}.
+
+\bibitem{zhu2026multifunction}
+Zhu Q, Liu L, Liang W, Hou Y. Scheduling dual-arm cluster tools with multifunctional process modules using deep reinforcement learning. IEEE Trans Syst Man Cybern Syst 2026;56:3523--36. \url{https://doi.org/10.1109/TSMC.2026.3659946}.
+
+\bibitem{tang2020cut}
+Tang Y, Agrawal S, Faenza Y. Reinforcement learning for integer programming: Learning to cut.
+In: Proceedings of the 37th International Conference on Machine Learning. PMLR; 2020, p. 9367--76.
+\url{https://proceedings.mlr.press/v119/tang20a.html}.
+
+\bibitem{huang2022cutranking}
+Huang Z, Wang K, Liu F, Zhen HL, Zhang W, Yuan M, et~al. Learning to select cuts for efficient mixed-integer programming.
+Pattern Recognit 2022;123:108353.
+\url{https://doi.org/10.1016/j.patcog.2021.108353}.
+
+\bibitem{paulus2022looking}
+Paulus MB, Zarpellon G, Krause A, Charlin L, Maddison C. Learning to cut by looking ahead: Cutting plane selection via imitation learning.
+In: Proceedings of the 39th International Conference on Machine Learning. PMLR; 2022, p. 17584--600.
+\url{https://proceedings.mlr.press/v162/paulus22a.html}.
+
+\bibitem{wang2023hem}
+Wang Z, Li X, Wang J, Kuang Y, Yuan M, Zeng J, et~al. Learning cut selection for mixed-integer linear programming via hierarchical sequence model.
+In: Proceedings of the Eleventh International Conference on Learning Representations. 2023.
+\url{https://openreview.net/forum?id=Zob4P9bRNcK}.
+
+\bibitem{wang2024hem}
+Wang J, Wang Z, Li X, Kuang Y, Shi Z, Zhu F, et~al. Learning to cut via hierarchical sequence/set model for efficient mixed-integer programming. IEEE Trans Pattern Anal Mach Intell 2024;46:9697--713. \url{https://doi.org/10.1109/TPAMI.2024.3432716}.
+
+\bibitem{lee2025wall}
+Lee J, Jang J, Hong SJ. Understanding the chamber wall-deposited thin film of plasma deposition equipment for the efficiency of in situ dry-cleaning. Coatings 2025;15:563. \url{https://doi.org/10.3390/coatings15050563}.
+
+\bibitem{achterberg2009scip}
+Achterberg T. {SCIP}: Solving constraint integer programs.
+Math Program Comput 2009;1:1--41.
+\url{https://doi.org/10.1007/s12532-008-0001-1}.
+
+\bibitem{bestuzheva2023scip}
+Bestuzheva K, Besan{\c{c}}on M, Chen WK, Chmiela A, Donkiewicz T, van Doornmalen J, et~al. Enabling research through the {SCIP} optimization suite 8.0.
+ACM Trans Math Softw 2023;49:22:1--22:21.
+\url{https://doi.org/10.1145/3585516}.
+
+\bibitem{krause2014submodular}
+Krause A, Golovin D. Submodular function maximization.
+In: Bordeaux L, Hamadi Y, Kohli P, editors. Tractability: Practical Approaches to Hard Problems. Cambridge University Press; 2014, p. 71--104.
+\url{https://doi.org/10.1017/CBO9781139177801.004}.
+
+\end{thebibliography}
+
 \end{document}
+

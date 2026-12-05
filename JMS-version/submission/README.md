@@ -1,5 +1,19 @@
 # JMS 英文投稿稿审查记录
 
+## 2026 年 12 月 3 日英文正式投稿稿
+
+英文稿以当前中文审阅稿为准。四位作者、155 词定性摘要、模型、算法、实验、结论、附录及声明均已同步。表 2 的 42 个实例各含九组阈值，表 3 包含固定预算及 B6 配对时限消融，表 4 列出同一交接排程后计入第二阶段预算的求解时间。三张英文甘特图对应 B4、D1 和 F3 的排程。
+
+21 页主稿采用给定的 CAS 双栏模板。表 2 横排，表 3 跨双栏，表 4 的实例名在各自的四行方法间居中。完整包内有可编辑 LaTeX 源码、矢量图、PDF 和五份 Word 附件。源包在独立目录复编通过，Word 附件均已逐页渲染。按所给指南第 5 页，投稿作者在投稿系统中完成 Elsevier 利益声明工具并上传系统生成的 Word 文件。[投稿材料](../output/submission/JMS_Submission_EN.zip) · [排版核验](visual_review.json) · [内容与复编核验](validation.json)
+
+以下为历史版本记录。
+
+## 2026 年 12 月 2 日双栏模板更新
+
+英文稿采用附件 Elsevier CAS 2.4 的双栏类 `cas-dc`。本次保留英文原稿的三位作者、201 词摘要、36 组编号公式、6 张表、7 幅图和 34 项参考文献。两组较宽公式调整了对齐与换行。对照英文原稿核验了摘要、关键词、正文、声明、数值、图题和题录，18 页 PDF 已渲染检查，解压源包独立编译得到的 PDF 各页文字与交付稿一致。[英文原稿备份](../revisions/20261202_jms_cas_cn/english_before/JMS_Submission_EN.tex) · [编译与源包核验](validation.json)
+
+运行 `python -X utf8 JMS-version/tools/build_submission_en.py` 可从英文框架及英文正文重建投稿稿和附件。框架内存放英文稿自己的题录。解压 [英文 LaTeX 源包](../output/submission/JMS_LaTeX_Source.zip) 后也可用 pdfLaTeX 编译三遍。以下记录对应较早的英文版本。
+
 ## 2026 年 11 月 30 日定稿
 
 中英文引言按组合设备的搬运与驻留、清洁、有限批次的末端卸片选择、目标优先级和求解方法重新组织。英文摘要为 201 词，项目装配器采用 250 词的编辑控制值。已查阅的 JMS 指南存档要求摘要简洁、独立，未给出数值上限，现行指南页面本次返回 403。[英文主稿](../JMS_Submission_EN.tex) · [投稿 PDF](../JMS_Submission_EN.pdf) · [完整投稿包](../output/submission/JMS_Submission_EN.zip)

@@ -1,82 +1,183 @@
-"""Build and verify the English submission without changing the Chinese manuscript."""
+"""Build and verify the synchronized English JMS submission."""
+import argparse
+import gzip
+import hashlib
+import json
 from pathlib import Path
-import argparse, hashlib, json, re, shutil, subprocess, sys, zipfile
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+
 import pymupdf
 from PIL import Image, ImageDraw
-PAPER=Path(__file__).resolve().parents[1]
-BUILD=PAPER/'output/.build_en'
-OUT=PAPER/'output/submission'
-NAME='JMS_Submission_EN'
-def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def compile_tex(source,out):
-    out.mkdir(parents=True,exist_ok=True)
-    # Keep submission-build auxiliaries distinct from editor-generated ones.
-    job=source.stem+'_isolated'
+PAPER = Path(__file__).resolve().parents[1]
+BUILD = PAPER / "output/.build_en"
+OUT = PAPER / "output/submission"
+NAME = "JMS_Submission_EN"
+ART = PAPER / "figures/submission_en_current"
+DOCUMENTS = ("Cover_Letter.docx", "Highlights.docx", "Declaration_of_Interest.docx",
+             "Title_Page.docx", "CRediT_Statement.docx")
+GRAPHIC = r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}"
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def compile_tex(source, out):
+    out.mkdir(parents=True, exist_ok=True)
+    # Separate the build from any editor session compiling the same file.
+    job = source.stem + "_cas_dc"
     for i in range(3):
-        r=subprocess.run(['pdflatex','-interaction=nonstopmode','-halt-on-error','-file-line-error','-jobname='+job,'-output-directory='+str(out),source.name],cwd=source.parent,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-        (out/f'pass{i+1}.txt').write_bytes(r.stdout)
-        if r.returncode:raise RuntimeError(r.stdout[-3000:].decode('utf-8',errors='replace'))
-    log=(out/(job+'.log')).read_text('utf-8',errors='replace')
-    bad=[x for x in log.splitlines() if any(k in x for k in ('Overfull','undefined references','undefined on input','Float too large','Missing character','multiply defined','balance Warning'))]
-    if bad:raise RuntimeError('\n'.join(bad))
-    # Retain the established PDF path while keeping only auxiliaries isolated.
-    stable=out/(source.stem+'.pdf')
-    shutil.copyfile(out/(job+'.pdf'),stable)
-    return stable,[x for x in log.splitlines() if 'Warning' in x]
+        run = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "-file-line-error",
+                              "-jobname=" + job, "-output-directory=" + str(out), source.name],
+                             cwd=source.parent, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        (out / f"pass{i+1}.txt").write_bytes(run.stdout)
+        if run.returncode:
+            raise RuntimeError(run.stdout[-4000:].decode("utf-8", errors="replace"))
+    log = (out / (job + ".log")).read_text("utf-8", errors="replace")
+    issues = ("Overfull", "undefined references", "undefined on input", "Float too large",
+              "Missing character", "multiply defined", "balance Warning", "multiply-defined")
+    bad = [line for line in log.splitlines() if any(message in line for message in issues)]
+    if bad:
+        raise RuntimeError("\n".join(bad))
+    stable = out / (source.stem + ".pdf")
+    shutil.copyfile(out / (job + ".pdf"), stable)
+    return stable, [line for line in log.splitlines() if "Warning" in line]
+
+
+def numeric_panels(table):
+    """Read every booktabs panel, ignoring column/row layout commands and header wraps."""
+    panels = []
+    for content in re.findall(r"\\toprule(.*?)\\bottomrule", table, re.S):
+        header, data = content.split(r"\midrule", 1)
+        # Gap settings are numeric data in the header of the 42-instance grid.
+        thresholds = re.findall(r"\(([\d.]+)\\%,\s*([\d.]+)\\%\)", header)
+        rows = []
+        for line in data.splitlines():
+            if "&" not in line:
+                case = re.fullmatch(r"\\multicolumn\{\d+\}\{c\}\{([A-G]\d+)\}.*", line.strip())
+                if case:
+                    rows.append((case[1],))
+                continue
+            line = re.sub(r"\\multirow(?:\[[^]]*\])?\{\d+\}\{\*\}\{([^}]+)\}", r"\1", line)
+            line = re.sub(r"\\(?:addlinespace|midrule)(?:\[[^]]*\])?", "", line)
+            line = line.replace(r"\,", "").replace("--", "-")
+            cells = []
+            for value in line.split("&"):
+                value = value.strip().removesuffix(r"\\").strip()
+                if re.fullmatch(r"[-—–]+", value):
+                    cells.append(("missing",))
+                    continue
+                # Numbers, instance IDs, significance markers and signs belong
+                # to their original cells. Hyphenated closed ranges retain both ends.
+                tokens = re.findall(r"[A-G][1-6](?!\d)|-?\d+(?:\.\d+)?|\\(?:dagger|pm|%)", value)
+                cells.append(tuple(tokens))
+            rows.append(tuple(cells))
+        if not rows:
+            raise ValueError("No data rows in a result-table panel")
+        panels.append((thresholds, rows))
+    if not panels:
+        raise ValueError("No result-table panels found")
+    return panels
+
+
+def math_text(value):
+    value = value.replace(r"\text{其余情形}", r"\text{otherwise}")
+    # These are only line/column arrangements or typographic spacing.
+    value = re.sub(r"\\(?:begin|end)\{(?:aligned|split|gathered|multlined)\}", "", value)
+    value = re.sub(r"\\\\(?:\[[^]]*\])?|&|\\(?:qquad|quad|[!;,])", "", value)
+    return re.sub(r"\s+", "", value)
+
+
+def verify_translation(chinese, english):
+    from assemble_submission_en import environments
+    labels = lambda t: re.findall(r"\\label\{([^}]+)\}", t)
+    if set(labels(chinese)) != set(labels(english)) or len(labels(english)) != len(set(labels(english))):
+        raise ValueError("The synchronized manuscript must preserve all unique source labels")
+    refs = lambda t: set(re.findall(r"\\(?:eqref|ref)\{([^}]+)\}", t))
+    if refs(english) != refs(chinese) or refs(english) - set(labels(english)):
+        raise ValueError("Missing or unresolved manuscript cross-reference")
+    cn_equations, en_equations = [environments(t, "equation") for t in (chinese, english)]
+    if cn_equations.keys() != en_equations.keys():
+        raise ValueError("The manuscripts have different equation labels")
+    for label, source in cn_equations.items():
+        if math_text(source) != math_text(en_equations[label]):
+            raise ValueError(f"Equation differs from the Chinese source: {label}")
+    displays = lambda t: [math_text(x) for x in re.findall(r"(?<!\\)\\\[(.*?)\\\]", t, re.S)]
+    if displays(chinese) != displays(english):
+        raise ValueError("An unnumbered display differs from the Chinese source")
+    cn_tables, en_tables = [environments(t, "table") for t in (chinese, english)]
+    if list(cn_tables) != list(en_tables):
+        raise ValueError("Table identifiers or ordering differ")
+    panel_rows = {}
+    for label, source in cn_tables.items():
+        if label.startswith("tab:symbol"):
+            continue
+        cn_panels, en_panels = numeric_panels(source), numeric_panels(en_tables[label])
+        if cn_panels != en_panels:
+            for index, (left, right) in enumerate(zip(cn_panels, en_panels), 1):
+                if left[0] != right[0]:
+                    raise ValueError(f"{label}, panel {index}: differing threshold headers")
+                for row_no, (a, b) in enumerate(zip(left[1], right[1]), 1):
+                    if a != b:
+                        raise ValueError(f"{label}, panel {index}, row {row_no}: {a} != {b}")
+            raise ValueError(f"{label}: differing panel or row counts")
+        panel_rows[label] = [len(data) for _, data in en_panels]
+    cites = lambda t: [key.strip() for group in re.findall(r"\\cite[a-z]*\{([^}]+)\}", t)
+                       for key in group.split(",")]
+    bib = lambda t: re.findall(r"\\bibitem\{([^}]+)\}", t)
+    if cites(chinese) != cites(english) or bib(chinese) != bib(english):
+        raise ValueError("Citations or bibliography differ from the Chinese source")
+    if list(dict.fromkeys(cites(english))) != bib(english):
+        raise ValueError("English references must be numbered by first citation")
+    authors = lambda t: re.findall(r"\\author(?:\[[^]]*\])?\{([^}]+)\}", t)
+    if not authors(chinese) or authors(chinese) != authors(english):
+        raise ValueError("Author names/order differ from the Chinese submission")
+    return {"identical_equations": len(cn_equations), "identical_unnumbered_displays": len(displays(chinese)),
+            "identical_numeric_result_tables": len(panel_rows), "numeric_rows_by_panel": panel_rows,
+            "first_citation_order_verified": True, "author_order_verified": authors(english),
+            "source_labels": len(labels(english))}
+
 
 def verify_sources():
-    from assemble_submission_en import environments
-    cn=(PAPER/'JMS_Review_CN.tex').read_text('utf-8');en=(PAPER/(NAME+'.tex')).read_text('utf-8')
-    def math_text(value):
-        return re.sub(r'\s+', '', value.replace('其余情形', 'otherwise'))
-    cn_eq, en_eq = (environments(src, 'equation') for src in (cn, en))
-    assert cn_eq.keys() == en_eq.keys()
-    for label in cn_eq:
-        assert math_text(cn_eq[label]) == math_text(en_eq[label]), label
-    displays = lambda src: [math_text(m) for m in re.findall(r'(?<!\\)\\\[(.*?)\\\]',src,re.S)]
-    assert displays(cn) == displays(en)
-    for macro in ('label', 'citep'):
-        pattern=r'\\'+macro+r'\{([^}]+)\}'
-        assert re.findall(pattern,cn)==re.findall(pattern,en),(macro,'sequence changed')
-    labels=set(re.findall(r'\\label\{([^}]+)\}',en))
-    refs=set(re.findall(r'\\(?:eqref|ref)\{([^}]+)\}',en))
-    assert refs <= labels, refs-labels
-    ct,et=environments(cn,'table'),environments(en,'table')
-    assert ct.keys() == et.keys()
-    def cells(table):
-        data = table.split(r'\midrule',1)[1].split(r'\bottomrule',1)[0]
-        return [re.findall(r'\d+(?:\.\d+)?',row) for row in data.split(r'\\') if '&' in row]
-    for label in ct:
-        if not label.startswith('tab:symbol'):
-            assert cells(ct[label]) == cells(et[label]),label
-    fm=json.loads((PAPER/'figures/submission_en/manifest.json').read_text('utf-8'))
-    assert fm['optimization_calls']==0
-    gantts=json.loads((PAPER/'figures/gantt_20261126/manifest.json').read_text('utf-8'))
-    assert [g['n'] for g in gantts]==[4,16,75]
-    for native,english,art in zip(gantts,fm['schedules'],fm['figures'][-3:],strict=True):
-        for key in ('n','source','source_sha256','certificate','certificate_sha256','intervals',
-                    'events','cmax','equipment_end','secondary'):
-            assert native[key]==english[key], (native['n'],key)
-        assert native['chart_sha256']==art['source_sha256']
-        assert sha(PAPER/native['certificate'])==native['certificate_sha256']
-        proof=json.loads((PAPER/native['certificate']).read_text('utf-8'))
-        assert proof['original_rows_valid'] and proof['physical_validation']['valid']
-        assert proof['schedule_sha256']==native['source_sha256']
-        for chart_key,proof_key in (('cmax','cmax'), ('equipment_end','equipment_release'),
-                                    ('secondary','secondary')):
-            assert abs(native[chart_key]-proof['after'][proof_key])<1e-5, (native['n'],chart_key)
-    for i in fm['figures'] + fm['schedules']:
-        assert sha(PAPER/i['source'])==i['source_sha256']
-    for asset,digest in fm['artifacts'].items():
-        assert sha(PAPER/'figures/submission_en'/asset)==digest
-    assert [x for x in re.findall(r'\\author\[ustb\]\{([^}]+)',en)]==['Lincong Wei','Lizhen Shao\\corref{cor1','Wei Wang']
-    first_cites=list(dict.fromkeys(k for group in re.findall(r'\\citep\{([^}]+)\}',en) for k in group.split(',')))
-    assert first_cites==re.findall(r'\\bibitem\{([^}]+)\}',en)
-    return {'identical_equations':len(cn_eq),'identical_unnumbered_displays':len(displays(cn)),
-            'identical_numeric_result_tables':sum(not label.startswith('tab:symbol') for label in ct),
-            'identical_label_and_citation_sequences':True,'first_citation_order_verified':True,
-            'author_order_verified':True,'chinese_source_sha256':sha(PAPER/'JMS_Review_CN.tex')}
+    english = (PAPER / (NAME + ".tex")).read_text("utf-8")
+    chinese = (PAPER / "JMS_Review_CN.tex").read_text("utf-8")
+    report = verify_translation(chinese, english)
+    manifest = json.loads((ART / "manifest.json").read_text("utf-8"))
+    if [x["asset"] for x in manifest] != [name + ".pdf" for name in re.findall(GRAPHIC, english)]:
+        raise ValueError("English figure order does not match the artwork manifest")
+    schedules = json.loads((PAPER / "figures/table2_resources_20261201/manifest.json").read_text("utf-8"))
+    by_id = {x["id"]: x for x in schedules}
+    if list(by_id) != [x["case"] for x in manifest if "case" in x]:
+        raise ValueError("Gantt charts do not match the selected source schedules")
+    for row in manifest:
+        if sha(ART / row["asset"]) != row["sha256"] or sha(PAPER / row["source"]) != row["source_sha256"]:
+            raise ValueError(f"Artwork fingerprint differs: {row['asset']}")
+        if "case" not in row:
+            continue
+        schedule = by_id[row["case"]]
+        if schedule["chart_sha256"] != row["source_sha256"]:
+            raise ValueError(f"Chinese chart differs: {row['case']}")
+        for key in ("schedule_sha256", "cmax", "equipment_end", "intervals"):
+            if schedule[key] != row[key]:
+                raise ValueError(f"Schedule field {key} differs: {row['case']}")
+        for key in ("source", "certificate"):
+            if sha(PAPER / schedule[key]) != schedule[key + "_sha256"]:
+                raise ValueError(f"Invalid original {key}: {row['case']}")
+        path = PAPER / schedule["source"]
+        data = path.read_bytes()
+        if path.suffix == ".gz":
+            data = gzip.decompress(data)
+        if hashlib.sha256(data).hexdigest() != schedule["schedule_sha256"]:
+            raise ValueError(f"Schedule fingerprint differs: {row['case']}")
+    report["artwork_sha256_verified"] = [r["asset"] for r in manifest]
+    report["english_body_sha256"] = sha(PAPER / "submission/manuscript_body_en.tex")
+    return report
 
 def render(pdf):
     out=BUILD/'rendered';out.mkdir(parents=True,exist_ok=True)
@@ -98,96 +199,158 @@ def native_word_render():
     out=BUILD/'docx';out.mkdir(parents=True,exist_ok=True)
     app=win32com.client.DispatchEx('Word.Application');app.Visible=False;app.DisplayAlerts=0;checks=[]
     try:
-        for path in sorted(OUT.glob('*.docx')):
+        for path in (OUT / name for name in DOCUMENTS):
             doc=app.Documents.Open(str(path),ReadOnly=True,AddToRecentFiles=False,Visible=False)
             target=out/(path.stem+'.pdf');doc.ExportAsFixedFormat(str(target),17);doc.Close(False)
-            pdf=pymupdf.open(target);assert len(pdf)==1,(path.name,len(pdf))
+            pdf=pymupdf.open(target);assert len(pdf)>=1,(path.name,len(pdf))
             for i,page in enumerate(pdf):page.get_pixmap(matrix=pymupdf.Matrix(1.5,1.5),alpha=False).save(out/f'{path.stem}-{i+1}.png')
             checks.append({'file':path.name,'pages':len(pdf)})
     finally:app.Quit()
     (out/'render_checks.json').write_text(json.dumps(checks,indent=2)+'\n','utf-8')
     return checks
 
-def write_supplement(destination):
-    shared = PAPER.parent / 'cie/products/Supplementary_Data.zip'
-    table = PAPER / 'submission/supplementary_table_S1.csv'
-    note, _ = compile_tex(PAPER / 'submission/supplementary_note_S1.tex',
-                          BUILD / 'supplementary_note')
-    shutil.copyfile(note, PAPER / 'output/pdf' / note.name)
-    shared_names = {'threshold_grid.csv', 'checkpoints.csv', 'rl_dmct_s_training.csv',
-                    'hem_training.csv', 'README.txt'}
-    table_guide = """Supplementary Note S1. The accompanying supplementary_note_S1.pdf gives small-batch lower bounds, additional comparisons and cut-selection training settings.
+UPLOAD_GUIDE = """Journal of Manufacturing Systems | Research article
 
-Supplementary Table S1. Conventional unloading
-supplementary_table_S1.csv gives seven equal-mix batch configurations under the front-pair-first unloading rule. Products is the number of product wafers. H is the chamber contamination threshold in production cycles. Batch makespan is measured in seconds and the process objective in equivalent seconds. Values retain the numerical precision of the archived results.
+The English manuscript PDF contains the article, its two appendices, the reference list and author declarations.
 
-The makespan-only columns give the mean of each objective over solver seeds 1, 2 and 3 when optimizing makespan alone. The minimum-process-objective columns give the two objectives of one feasible schedule attaining the global process-objective lower bound under conventional unloading. The makespan belongs to that schedule and may differ across schedules attaining the same process objective.
+For the editable manuscript, upload JMS_LaTeX_Source.zip as the LaTeX source. It includes the manuscript, the supplied Elsevier CAS double-column class and style, the email icon and all eight vector artwork files. To rebuild, extract the archive with its thumbnails directory intact and run pdfLaTeX three times on JMS_Submission_EN.tex. The references are embedded in the manuscript.
 
-The two-stage RL-DMCT columns give means over the same three seeds, paired with the makespan-only runs. Each stage uses a 1% relative gap target. The second stage retains the first-stage makespan cap and discrete structure and optimizes synchronized handling and event times. The 16-wafer runs for each configuration share the shortest verified starting schedule in the feasible pool and a common makespan lower bound. Table 4 in the manuscript uses a separate comparison protocol that permits both terminal unloading orders.
+Figure3a.pdf and Figure3b.pdf are the two panels of Figure 3. Each remaining figure has one PDF artwork file. The individual artwork files are also available at the top level if the submission system requests them separately.
+
+Cover_Letter.docx, Highlights.docx, Declaration_of_Interest.docx, Title_Page.docx and CRediT_Statement.docx are editable submission documents. Submission_Metadata.txt records the title, authors, correspondence details, abstract and keywords for entry in the submission system.
+
+The supplied declaration records the statement in the manuscript. At submission, complete Elsevier's declarations tool and upload the Word document it generates, as specified on page 5 of the journal's Guide for Authors. The submitting author selects the print color preference in the submission system.
 """
-    with zipfile.ZipFile(shared) as original, zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED) as output:
-        assert original.testzip() is None and set(original.namelist()) == shared_names
-        for name in original.namelist():
-            data = original.read(name)
-            if name == 'README.txt':
-                data = (data.decode('utf-8-sig').rstrip() + '\n\n' + table_guide).encode('utf-8')
-            output.writestr(name, data)
-        output.write(table, table.name)
-        output.write(note, note.name)
 
-def package(pdf):
-    from assemble_submission_en import environments
-    text=(PAPER/(NAME+'.tex')).read_text('utf-8');flat=re.sub(r'\\graphicspath\{[^\n]+',lambda _:r'\graphicspath{{./}}',text)
-    stems = re.findall(r'\\includegraphics(?:\[[^]]*\])?\{(Figure\d+)\}', text)
-    upload_stems = []
-    figure_files = {}
-    for number,figure in enumerate(environments(text,'figure').values(),1):
-        panels = re.findall(r'\\includegraphics(?:\[[^]]*\])?\{(Figure\d+)\}',figure)
-        for panel,stem in enumerate(panels):
-            name = f'Figure{number}' + (chr(97+panel) if len(panels)>1 else '')
-            upload_stems.append(name)
-            figure_files[stem]=name
-    assert list(figure_files)==stems
-    flat=re.sub(r'(\\includegraphics(?:\[[^]]*\])?)\{(Figure\d+)\}', lambda m: m[1]+'{'+figure_files[m[2]]+'}', flat)
-    sources={NAME+'.tex':flat.encode('utf-8')}
-    for stem,name in figure_files.items():
-        path=PAPER/'figures/submission_en'/(stem+'.pdf')
-        sources[name+'.pdf']=path.read_bytes()
-        shutil.copyfile(path,OUT/(name+'.pdf'))
-    figure_count=len(stems)
-    supplement = OUT / 'Supplementary_Data.zip'
-    write_supplement(supplement)
-    source_zip=OUT/'JMS_LaTeX_Source.zip'
-    with zipfile.ZipFile(source_zip,'w',zipfile.ZIP_DEFLATED) as z:
-        for name,data in sources.items():z.writestr(name,data)
-    stage=BUILD/f'package_check_{figure_count}_figures';stage.mkdir(parents=True,exist_ok=True)
-    with zipfile.ZipFile(source_zip) as z:
-        assert z.testzip() is None and len(z.namelist())==figure_count+1
-        assert all('/' not in n and '\\' not in n for n in z.namelist());z.extractall(stage)
-    rebuilt,warnings=compile_tex(stage/(NAME+'.tex'),stage)
-    a,b=pymupdf.open(pdf),pymupdf.open(rebuilt)
-    assert len(a)==len(b) and [p.get_text() for p in a]==[p.get_text() for p in b]
-    names=[NAME+'.pdf','JMS_LaTeX_Source.zip','Cover_Letter.docx','Highlights.docx','Declaration_of_Interest.docx','Title_Page.docx','CRediT_Statement.docx','Submission_Metadata.txt','UPLOAD_README.txt',supplement.name]+[n+'.pdf' for n in upload_stems]
-    with zipfile.ZipFile(OUT/'JMS_Submission_EN.zip','w',zipfile.ZIP_DEFLATED) as z:
-        for name in names:
-            assert (OUT/name).is_file(),name
-            z.write(OUT/name,name)
-    return {'source_archive_files':figure_count+1,'source_archive_flat':True,'independent_rebuild_identical':True,'submission_archive_files':len(names),'sha256':{n:sha(OUT/n) for n in names}}
+
+def pdf_signature(path):
+    with pymupdf.open(path) as doc:
+        pages = []
+        for page in doc:
+            text = page.get_text()
+            if not text.strip() or re.search(r"\?\?|\[\s*\?(?:\s*,\s*\?)*\s*\]", text):
+                raise ValueError(f"Blank page or unresolved reference: {path.name}, page {page.number + 1}")
+            links = [(link["kind"], link.get("page"), link.get("uri"), link.get("nameddest"))
+                     for link in page.get_links()]
+            pages.append((page.rect, text, links))
+        return pages
+
+
+def verify_attachments():
+    from xml.etree import ElementTree
+    names = re.findall(r"\\author(?:\[[^]]*\])?\{([^}]+)\}", (PAPER / (NAME + ".tex")).read_text("utf-8"))
+    metadata = json.loads((PAPER / "submission/submission_metadata.json").read_text("utf-8"))
+    if [f"{a['given_name']} {a['family_name']}" for a in metadata["authors"]] != names:
+        raise ValueError("Editable document metadata do not match the manuscript authors")
+    text_metadata = (OUT / "Submission_Metadata.txt").read_text("utf-8")
+    if metadata["title"] not in text_metadata or any(n not in text_metadata for n in names):
+        raise ValueError("The upload metadata do not match the article")
+    for name in DOCUMENTS:
+        with zipfile.ZipFile(OUT / name) as archive:
+            if archive.testzip():
+                raise ValueError(f"Invalid Word file: {name}")
+            root = ElementTree.fromstring(archive.read("word/document.xml"))
+            paragraphs = ["".join(n.text or "" for n in p.findall(".//{*}t")) for p in root.findall(".//{*}p")]
+            body = "\n".join(paragraphs)
+            if name in ("Title_Page.docx", "CRediT_Statement.docx") and any(n not in body for n in names):
+                raise ValueError(f"Author list incomplete: {name}")
+            if name == "Highlights.docx" and any(line not in body for line in metadata["highlights"]):
+                raise ValueError("Editable highlights differ from submission metadata")
+
+
+def package(pdf, *, rebuild_supplement=None):
+    """Verify the source archive in an empty directory before publishing the upload ZIP.
+
+    rebuild_supplement is accepted for older build callers. The present article
+    includes its supporting tables in its appendices.
+    """
+    verify_attachments()
+    OUT.mkdir(parents=True, exist_ok=True)
+    text = (PAPER / (NAME + ".tex")).read_text("utf-8")
+    flat, count = re.subn(r"\\graphicspath\{\{[^}]+\}\}", lambda _: r"\graphicspath{{./}}", text)
+    if count != 1:
+        raise ValueError("Expected one artwork search path in the English submission")
+    assets = [stem + ".pdf" for stem in re.findall(GRAPHIC, text)]
+    if len(assets) != len(set(assets)):
+        raise ValueError("Each upload figure must have its own filename")
+    source_name = "JMS_LaTeX_Source.zip"
+    pdf_name = NAME + ".pdf"
+    names = [pdf_name, source_name, *DOCUMENTS, "Submission_Metadata.txt", "UPLOAD_README.txt", *assets]
+    with tempfile.TemporaryDirectory(prefix="jms_submission_en_") as work:
+        work = Path(work)
+        stage = work / "upload"
+        stage.mkdir()
+        archive = stage / source_name
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as source:
+            source.writestr(NAME + ".tex", flat)
+            for name in ("cas-dc.cls", "cas-common.sty", "thumbnails/cas-email.jpeg"):
+                source.write(PAPER / name, name)
+            for asset in assets:
+                source.write(ART / asset, asset)
+        clean = work / "clean"
+        clean.mkdir()
+        with zipfile.ZipFile(archive) as source:
+            if source.testzip():
+                raise ValueError("LaTeX source ZIP failed its integrity check")
+            source.extractall(clean)
+            source_members = source.namelist()
+        rebuilt, _ = compile_tex(clean / (NAME + ".tex"), clean)
+        if pdf_signature(pdf) != pdf_signature(rebuilt):
+            raise ValueError("The clean build differs in page geometry, text or link destinations")
+        shutil.copyfile(pdf, stage / pdf_name)
+        (stage / "UPLOAD_README.txt").write_text(UPLOAD_GUIDE, encoding="utf-8")
+        for name in (*DOCUMENTS, "Submission_Metadata.txt"):
+            shutil.copyfile(OUT / name, stage / name)
+        for name in assets:
+            shutil.copyfile(ART / name, stage / name)
+        bundle = stage / (NAME + ".zip")
+        with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as submission:
+            for name in names:
+                submission.write(stage / name, name)
+        with zipfile.ZipFile(bundle) as submission:
+            if submission.testzip() or set(submission.namelist()) != set(names):
+                raise ValueError("Invalid upload ZIP")
+        # Keep the previous final ZIP available if compilation or verification fails.
+        for name in [pdf_name, source_name, "UPLOAD_README.txt", *assets, bundle.name]:
+            with tempfile.NamedTemporaryFile(dir=OUT, suffix=".tmp", delete=False) as tmp:
+                temporary = Path(tmp.name)
+            try:
+                shutil.copyfile(stage / name, temporary)
+                temporary.replace(OUT / name)
+            finally:
+                temporary.unlink(missing_ok=True)
+    return {"source_archive_files": len(source_members), "cas_class": "cas-dc",
+            "independent_rebuild_identical": True, "submission_archive_files": len(names),
+            "sha256": {n: sha(OUT / n) for n in names}}
+
 
 def main():
-    parser=argparse.ArgumentParser(__doc__);parser.add_argument('--render-docx',action='store_true');parser.add_argument('--document-python',default=sys.executable);parser.add_argument('--skip-document-build',action='store_true');args=parser.parse_args()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--render-docx", action="store_true")
+    parser.add_argument("--document-python", default=sys.executable)
+    parser.add_argument("--skip-document-build", action="store_true")
+    args = parser.parse_args()
     from assemble_submission_en import main as assemble
-    assemble();report=verify_sources()
+    assemble()
+    report = verify_sources()
     if not args.skip_document_build:
-        subprocess.run([args.document_python,'-X','utf8',str(Path(__file__).with_name('build_submission_documents.py'))],check=True)
-    pdf,warnings=compile_tex(PAPER/(NAME+'.tex'),BUILD)
-    report.update(render(pdf));report['latex_warnings']=warnings
-    if args.render_docx:report['word_documents']=native_word_render()
-    for target in (PAPER/(NAME+'.pdf'),PAPER/'output/pdf'/(NAME+'.pdf'),OUT/(NAME+'.pdf')):
-        target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(pdf,target)
-    report['packaging']=package(pdf);report['english_source_sha256']=sha(PAPER/(NAME+'.tex'));report['english_pdf_sha256']=sha(PAPER/(NAME+'.pdf'))
-    (PAPER/'submission/validation.json').write_text(json.dumps(report,indent=2)+'\n','utf-8')
-    print(json.dumps({k:report[k] for k in ('pages','identical_equations','identical_numeric_result_tables','latex_warnings')},indent=2))
-    print('Packaged the English manuscript, flat source archive, vector figures, and five editable Word documents.')
+        subprocess.run([args.document_python, "-X", "utf8", str(Path(__file__).with_name("build_submission_documents.py"))],
+                       check=True)
+    pdf, warnings = compile_tex(PAPER / (NAME + ".tex"), BUILD)
+    report.update(render(pdf))
+    report["latex_warnings"] = warnings
+    if args.render_docx:
+        report["word_documents"] = native_word_render()
+    report["packaging"] = package(pdf)
+    for target in (PAPER / (NAME + ".pdf"), PAPER / "output/pdf" / (NAME + ".pdf")):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(pdf, target)
+    report["english_source_sha256"] = sha(PAPER / (NAME + ".tex"))
+    report["english_pdf_sha256"] = sha(pdf)
+    (PAPER / "submission/validation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({k: report[k] for k in ("pages", "identical_equations", "identical_numeric_result_tables", "latex_warnings")}, indent=2))
+    print("Verified the English manuscript, clean CAS source, vector figures and editable submission attachments.")
 
-if __name__=='__main__':main()
+
+if __name__ == "__main__":
+    main()

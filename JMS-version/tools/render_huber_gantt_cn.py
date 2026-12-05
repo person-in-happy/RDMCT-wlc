@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from itertools import combinations
+import gzip
 import json
 import os
 from pathlib import Path
@@ -57,11 +58,11 @@ def time_axis(ax, finish, release, step, terminal_labels=("完工", "释放")):
     return labels
 
 
-def draw(record, *, target=None, legend_labels=None, terminal_labels=("完工", "释放")):
+def draw(record, *, target=None, legend_labels=None, terminal_labels=("完工", "释放"), label_cycle=cycle_label):
     info = record["summary"]
     source, certificate = (JMS / info[key] for key in ("source", "certificate"))
     assert sha(source) == info["source_sha256"] and sha(certificate) == info["certificate_sha256"]
-    data = read(source)
+    data = json.loads(gzip.decompress(source.read_bytes())) if source.suffix == ".gz" else read(source)
     lanes, bars, _, _ = build(data)
     finish = max(j["loan_end"] for j in data["jobs"] if j["product"])
     release = max(bar["end"] for bar in bars)
@@ -101,7 +102,7 @@ def draw(record, *, target=None, legend_labels=None, terminal_labels=("完工", 
                                edgecolors="none" if n == 75 else "white", linewidth=.08, zorder=2)
         if n != 75:
             for cycle in batches[lane]:
-                artist = ax.text((cycle["start"] + cycle["end"]) / 2, y, cycle_label(cycle, data, False),
+                artist = ax.text((cycle["start"] + cycle["end"]) / 2, y, label_cycle(cycle, data, False),
                                  color="white", fontsize=7.1, ha="center", va="center", zorder=5)
                 interior.append((artist, cycle["start"], cycle["end"]))
     ax.set_yticks(range(len(lanes)), ["真空辅助库 VS" if s == "VS" else s for s in lanes], fontsize=7.5)

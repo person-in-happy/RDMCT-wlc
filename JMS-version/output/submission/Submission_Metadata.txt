@@ -2,7 +2,7 @@ TITLE
 Bi-objective scheduling of dual-source mixed-flow rotating-chamber cluster tools under full-occupancy processing
 
 AUTHORS
-Lincong Wei; Lizhen Shao; Wei Wang
+Lincong Wei; Lizhen Shao; Wei Wang; Longfei Wang
 
 AFFILIATION
 Department of Control Science and Engineering, University of Science and Technology Beijing, No. 30 Xueyuan Road, Haidian District, Beijing 100083, China
@@ -11,7 +11,7 @@ CORRESPONDING AUTHOR
 Lizhen Shao; lshao@ustb.edu.cn
 
 ABSTRACT
-Rotating-chamber cluster tools processing complex recipes require schedules that balance throughput and process quality within limited computation time. Auxiliary wafers maintain full occupancy during processing and cleaning. Their handling order affects final product return and in-chamber waiting. We jointly schedule wafer pairing, chamber assignment, auxiliary-wafer reuse and cleaning transfers. The model first minimizes batch makespan, then a process objective combining mean nonprocessing residence time, a penalty on the largest within-recipe residence range and unused production cycles before each cleaning. RL-DMCT (reinforcement learning for dual-source mixed-flow cluster tool scheduling) starts from a structured schedule and adds variable-role features and candidate reranking to the hierarchical sequence model (HEM) for cut selection. Under front-first unloading, we varied the two gap thresholds for batches of 2, 4, 8 and 16 wafers. For all three recipe configurations, makespan and the process objective showed the widest ranges at 16 wafers. In both 16-wafer mixed configurations, all four methods had the same mean makespan, and RL-DMCT had the lowest mean process objective. In the four-wafer mixed batch under front-first unloading, disabling cut reranking or removing hierarchical refinement of the initial schedule increased mean makespan by 5.67 and 8.27 s, respectively. Gantt charts show resource use across batch sizes.
+Rotating-chamber cluster tools must meet high throughput targets while maintaining stable processing conditions. Processes that require every chamber position to be occupied use physical auxiliary wafers to fill vacancies. Coordinating these wafers with product wafers becomes more difficult when recipes use different processing modes. We develop a bi-objective scheduling model for a dual-source mixed-flow cluster tool and a solution method that starts from a structured feasible schedule. The method adds variable-role features and candidate-cut reranking to reinforcement-learning-based cut selection. Within a limited computational budget, it first reduces batch makespan and then improves the process objective subject to the resulting makespan bound. The method reaches the makespan lower bound for some small instances. For some mixed-recipe instances, it improves the process objective at the same makespan. Ablation experiments and a decomposition of the process objective show how the algorithm components and scheduling decisions affect these outcomes. Gantt charts illustrate the resulting schedules at different batch sizes.
 
 KEYWORDS
 Cluster tools; Dual-source mixed flow; Full-occupancy processing; Lexicographic optimization; Reinforcement learning; Structured initialization
