@@ -4,7 +4,7 @@
 \AddToHook{package/hyperref/before}{\RequirePackage{float}}
 \documentclass[a4paper,fleqn]{cas-dc}
 \usepackage[numbers,sort&compress]{natbib}
-\usepackage{mathtools,enumitem,placeins,flushend,pdflscape,algorithm,algpseudocode,multirow,makecell}
+\usepackage{mathtools,enumitem,placeins,flushend,pdflscape,algorithm,algpseudocode,multirow,makecell,tabularx}
 \usepackage[expansion=false]{microtype}
 \raggedend
 \usepackage{xurl}
@@ -16,6 +16,8 @@
 \setlength{\emergencystretch}{3em}
 
 \ExplSyntaxOn
+% Use the template's text email label so the submission has no nested artwork paths.
+\keys_set:nn {stm/mktitle} {nologo=true}
 % Place the keyword box to the left of the abstract, as in the CAS front matter.
 \AddToHook{env/keywords/after}{\box_gset_wd:Nn \g_stm_key_box { 0pt }}
 \cs_new_eq:NN \jms_print_orcid: \printorcid
@@ -23,8 +25,10 @@
   { \seq_if_empty:NF \g_stm_orcid_seq { \jms_print_orcid: } }
 \ExplSyntaxOff
 
+\AddToHook{begindocument/end}{\renewcommand{\lastpage}{\PreviousTotalPages}}
+
 \begin{document}
-\shorttitle{Bi-objective scheduling of dual-source mixed-flow rotating-chamber cluster tools}
+\shorttitle{Bi-objective scheduling of dual-source mixed-flow rotating-chamber cluster tools under full-occupancy processing}
 \shortauthors{L. Wei et al.}
 \title[mode=title]{Bi-objective scheduling of dual-source mixed-flow rotating-chamber cluster tools under full-occupancy processing}
 \author[1]{Lincong Wei}
@@ -37,7 +41,7 @@
   addressline={No. 30 Xueyuan Road, Haidian District},city={Beijing},postcode={100083},country={China}}
 \cortext[1]{Corresponding author.}
 \begin{abstract}
-Rotating-chamber cluster tools must meet high throughput targets while maintaining stable processing conditions. Processes that require every chamber position to be occupied use physical auxiliary wafers to fill vacancies. Coordinating these wafers with product wafers becomes more difficult when recipes use different processing modes. We develop a bi-objective scheduling model for a dual-source mixed-flow cluster tool and a solution method that starts from a structured feasible schedule. The method adds variable-role features and candidate-cut reranking to reinforcement-learning-based cut selection. Within a limited computational budget, it first reduces batch makespan and then improves the process objective subject to the resulting makespan bound. The method reaches the makespan lower bound for some small instances. For some mixed-recipe instances, it improves the process objective at the same makespan. Ablation experiments and a decomposition of the process objective show how the algorithm components and scheduling decisions affect these outcomes. Gantt charts illustrate the resulting schedules at different batch sizes.
+To meet the throughput demands of advanced wafer fabrication, a scheduler for a rotating-chamber cluster tool must find, within a limited computing budget, a sequence of operations that completes batches quickly while keeping the processing rhythm consistent for wafers of the same recipe. When a process requires every chamber position to be occupied, reusable auxiliary wafers fill vacancies in product loads and occupy all positions during cleaning. Multi-position rotating chambers and multi-arm robots support both parallel and chain processing. These modes require different pickup and placement sequences, which complicates coordination between the robots and the other modules. We therefore formulate a lexicographic mixed-integer model that jointly schedules wafer pairing, robot transfers and chamber cleaning. A hierarchically refined schedule provides a feasible starting point for the first stage, which uses reinforcement learning to select cutting planes in the search for a shorter batch makespan. Within the resulting makespan upper bound, the second stage minimizes process cost, accounting for mean nonprocessing residence time in the chamber, the largest within-recipe range of these times and the production cycles forgone by cleaning early. The algorithm reached the makespan lower bound on some small instances and reduced the process objective at the same makespan on some mixed-recipe instances. In fixed-time ablations, hierarchical refinement of the initial schedule improved both objectives on some mixed-recipe instances.
 \end{abstract}
 \begin{keywords}
 Cluster tools \sep Dual-source mixed flow \sep Full-occupancy processing \sep Lexicographic optimization \sep Reinforcement learning \sep Structured initialization
@@ -48,8 +52,8 @@ Cluster tools \sep Dual-source mixed flow \sep Full-occupancy processing \sep Le
   pdfkeywords={Cluster tools, Dual-source mixed flow, Full-occupancy processing, Lexicographic optimization, Reinforcement learning, Structured initialization},
   pdfsubject={Bi-objective scheduling of rotating-chamber cluster tools}}
 
-\input{submission/manuscript_body_en}
-
+% Set the journal declarations and references before the landscape appendix.
+\AddToHookNext{cmd/appendix/before}{
 \section*{CRediT authorship contribution statement}
 \textbf{Lincong Wei:} Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing -- original draft, Project administration, Writing -- review and editing.
 \textbf{Lizhen Shao:} Methodology, Formal analysis, Investigation, Writing -- review and editing, Supervision.
@@ -66,9 +70,8 @@ The authors declare that they have no known competing financial interests or per
 The instance configurations, gap-threshold experiments and scheduling metrics for individual seeds are reported in this article. Schedule records, training records and checkpoints are available from the corresponding author upon reasonable request.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-The authors used OpenAI ChatGPT and Codex to assist with language editing, translation between Chinese and English, literature searches, organizing research materials, checking \LaTeX{} consistency, verifying numerical results and visualizing experimental results. Codex also assisted with English figure labels. The authors review the material prepared with these tools and take responsibility for the manuscript, methods and results.
+The authors used OpenAI ChatGPT and Codex to assist with language editing, translation between Chinese and English, literature searches, organizing research materials, checking \LaTeX{} consistency, verifying numerical results, visualizing experimental results and preparing the English figure labels. The authors are responsible for checking the material prepared with these tools and take responsibility for the manuscript, methods and results.
 
-\flushend
 \begin{thebibliography}{99}
 
 \bibitem{xia2016pecvd}
@@ -236,6 +239,10 @@ In: Bordeaux L, Hamadi Y, Kohli P, editors. Tractability: Practical Approaches t
 \url{https://doi.org/10.1017/CBO9781139177801.004}.
 
 \end{thebibliography}
+\flushcolsend
+}
+
+\input{submission/manuscript_body_en}
 
 \end{document}
 

@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 
 from matplotlib.patches import Patch
+from matplotlib.font_manager import FontProperties
 from matplotlib.transforms import Bbox
 
 from render_journal_schedule_examples import LEGEND, LEGEND_LABELS, STYLE, build, cycle_label, plt, read, sha
@@ -18,7 +19,7 @@ ARCHIVE = JMS / "results/gantt_huber_comparison_20261125"
 OUTPUT = JMS / "figures/huber_gantt_20261125"
 
 
-def time_axis(ax, finish, release, step, terminal_labels=("完工", "释放")):
+def time_axis(ax, finish, release, step, terminal_labels=("完工", "释放"), axis_labels=("时间 / s", "资源")):
     """Anchor labels to actual times; give the two nearby terminal ticks separate rows."""
     ax.set_xlim(0, release * 1.035)
     ax.tick_params(axis="x", labelsize=7.2, width=.7, length=3, pad=2.5)
@@ -41,10 +42,10 @@ def time_axis(ax, finish, release, step, terminal_labels=("完工", "释放")):
         labels.append(ax.annotate(f"{name} {t:g}", xy=(t, 0), xycoords=axis_trace,
                                   xytext=(0, -offset), textcoords="offset points",
                                   ha="right", va="top", fontsize=6.6, color=color))
-    labels.append(ax.annotate("时间 / s", xy=(0, 0), xycoords="axes fraction",
+    labels.append(ax.annotate(axis_labels[0], xy=(0, 0), xycoords="axes fraction",
                               xytext=(-8, -5.1), textcoords="offset points",
                               ha="right", va="top", fontsize=7.4))
-    labels.append(ax.annotate("资源", xy=(0, 1), xycoords="axes fraction",
+    labels.append(ax.annotate(axis_labels[1], xy=(0, 1), xycoords="axes fraction",
                               xytext=(-4, 1.6), textcoords="offset points",
                               ha="right", va="bottom", fontsize=7.4))
     regular = list(range(0, int(release) + 1, step))
@@ -58,7 +59,26 @@ def time_axis(ax, finish, release, step, terminal_labels=("完工", "释放")):
     return labels
 
 
-def draw(record, *, target=None, legend_labels=None, terminal_labels=("完工", "释放"), label_cycle=cycle_label):
+def legend_rows(fig, handles, fontsize):
+    """Pack the ordered keys into rows at their measured label widths."""
+    renderer = fig.canvas.get_renderer()
+    points = renderer.points_to_pixels(1)
+    font = FontProperties(size=fontsize)
+    rows, width = [[]], 0
+    for handle in handles:
+        label_width = renderer.get_text_width_height_descent(handle.get_label(), font, False)[0] / points
+        entry_width = label_width + (1 + .35) * fontsize
+        gap = .9 * fontsize if rows[-1] else 0
+        if width + gap + entry_width > fig.get_figwidth() * 72 - 6 and rows[-1]:
+            rows.append([])
+            width, gap = 0, 0
+        rows[-1].append(handle)
+        width += gap + entry_width
+    return rows
+
+
+def draw(record, *, target=None, legend_labels=None, terminal_labels=("完工", "释放"), label_cycle=cycle_label,
+         full_width=False, lane_labels=None, axis_labels=("时间 / s", "资源")):
     info = record["summary"]
     source, certificate = (JMS / info[key] for key in ("source", "certificate"))
     assert sha(source) == info["source_sha256"] and sha(certificate) == info["certificate_sha256"]
@@ -88,10 +108,16 @@ def draw(record, *, target=None, legend_labels=None, terminal_labels=("完工", 
         spans[lane, action].append((bar["start"], bar["end"] - bar["start"]))
     assert {k[1] for k in spans} <= set(legend)
 
-    width, bottom, top = 3.55, 1.10, .18
-    height = len(lanes) * .21 + bottom + top
-    fig, ax = plt.subplots(figsize=(width, height))
-    fig.subplots_adjust(left=.23, right=.985, bottom=bottom / height, top=1 - top / height)
+    if legend_labels is None:
+        legend_labels = LEGEND_LABELS
+    handles = [Patch(facecolor=colors[action], label=legend_labels.get(action, action)) for action in legend]
+    width = 6.5 if full_width else 3.55
+    fig, ax = plt.subplots(figsize=(width, 3))
+    rows = legend_rows(fig, handles, 7.2) if full_width else []
+    bottom = (.40 + .155 * len(rows)) if full_width else 1.10
+    height = len(lanes) * (.156 if full_width else .21) + bottom + .18
+    fig.set_size_inches(width, height)
+    fig.subplots_adjust(left=.133 if full_width else .23, right=.985, bottom=bottom / height, top=1 - .18 / height)
     interior = []
     for y, lane in enumerate(lanes):
         ax.axhspan(y - .45, y + .45, color="#F7F8FA" if y % 2 == 0 else "white", zorder=0)
@@ -105,18 +131,22 @@ def draw(record, *, target=None, legend_labels=None, terminal_labels=("完工", 
                 artist = ax.text((cycle["start"] + cycle["end"]) / 2, y, label_cycle(cycle, data, False),
                                  color="white", fontsize=7.1, ha="center", va="center", zorder=5)
                 interior.append((artist, cycle["start"], cycle["end"]))
-    ax.set_yticks(range(len(lanes)), ["真空辅助库 VS" if s == "VS" else s for s in lanes], fontsize=7.5)
+    names = ["真空辅助库 VS" if s == "VS" else s for s in lanes]
+    ax.set_yticks(range(len(lanes)), [(lane_labels or {}).get(name, name) for name in names], fontsize=7.5)
     ax.set_ylim(len(lanes) - .5, -.5)
-    labels = time_axis(ax, finish, release, {4: 100, 16: 200, 75: 1000}[n], terminal_labels)
-    if legend_labels is None:
-        legend_labels = LEGEND_LABELS
-    key = fig.legend(handles=[Patch(facecolor=colors[action], label=legend_labels.get(action, action))
-                              for action in legend], loc="lower center", bbox_to_anchor=(.51, .035 / height),
-                     ncol=4, frameon=False, fontsize=7.2, columnspacing=.85, handlelength=1.2,
-                     handletextpad=.5, labelspacing=.4, borderpad=.2, borderaxespad=0)
+    labels = time_axis(ax, finish, release, {4: 100, 16: 200, 75: 1000}[n], terminal_labels, axis_labels)
+    if full_width:
+        keys = [fig.legend(handles=row, loc="lower center", bbox_to_anchor=(.5, (.02 + .155 * i) / height),
+                           ncol=len(row), frameon=False, fontsize=7.2, columnspacing=.9, handlelength=1,
+                           handletextpad=.35, borderpad=0, borderaxespad=0)
+                for i, row in enumerate(reversed(rows))]
+    else:
+        keys = [fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(.51, .035 / height),
+                           ncol=4, frameon=False, fontsize=7.2, columnspacing=.85, handlelength=1.2,
+                           handletextpad=.5, labelspacing=.4, borderpad=.2, borderaxespad=0)]
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
-    layout = [t.get_window_extent(renderer) for t in [*labels, *ax.get_xticklabels(), *ax.get_yticklabels(), key]]
+    layout = [t.get_window_extent(renderer) for t in [*labels, *ax.get_xticklabels(), *ax.get_yticklabels(), *keys]]
     for a, b in combinations(layout, 2):
         assert not a.overlaps(b), "Overlapping axis, lane or legend text"
     box = Bbox.union(layout)
@@ -128,10 +158,13 @@ def draw(record, *, target=None, legend_labels=None, terminal_labels=("完工", 
         target = OUTPUT / f"fig_schedule_n{n}_huber_cn.pdf"
     fig.savefig(target, facecolor="white", metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)
-    return dict(n=n, source=info["source"], source_sha256=sha(source), certificate=info["certificate"],
+    result = dict(n=n, source=info["source"], source_sha256=sha(source), certificate=info["certificate"],
                 certificate_sha256=sha(certificate), cmax=finish, equipment_end=release,
                 secondary=info["secondary"], lanes=lanes, intervals=len(bars), events=len(data["events"]),
                 chart=target.name, chart_sha256=sha(target))
+    if full_width:
+        result.update(figure_size_inches=[width, height], legend_rows=[[h.get_label() for h in row] for row in rows])
+    return result
 
 
 def main():

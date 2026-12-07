@@ -27,7 +27,10 @@ PROBLEMS = re.compile(
     r"LaTeX Error:|Missing character: There is no",
     re.IGNORECASE,
 )
-BUILD_NOTE = """Chinese manuscript with appendices, Elsevier CAS double-column format
+BUILD_NOTE = """Chinese review copy with appendices, Elsevier CAS double-column format
+
+This source bundle is for reviewing the Chinese manuscript. The journal upload
+files for the English manuscript are distributed in JMS_Submission_EN.zip.
 
 Extract the whole ZIP into one directory. From that directory, with XeLaTeX
 and latexmk on PATH, build the article and all appendices using one command.
@@ -190,6 +193,8 @@ def inspect_pdf(folder, rel):
         geometry = []
         for page in doc:
             text = page.get_text()
+            if f"Page {page.number+1} of {len(doc)}" not in text:
+                raise ValueError(f"{rel}: incorrect printed pagination on page {page.number+1}")
             if re.search(r"\?\?|\[\s*\?(?:\s*[,;]\s*\?)*\s*]", text):
                 raise ValueError(f"{rel}: unresolved question mark on page {page.number+1}")
             if match := SEPARATE_DOCUMENT.search(text):
@@ -212,7 +217,9 @@ def inspect_pdf(folder, rel):
         for key in references:
             if labels[key]["destination"] not in named_links:
                 raise ValueError(f"{rel}: reference to {key} produced no active PDF link")
-        for key, number in (("alg:rldmct-cn", "1"), ("tab:matched-objectives-cn", "4")):
+        for key, number in (("alg:rldmct-cn", "1"), ("tab:comparison-cases-cn", "3"),
+                            ("tab:mixed-ablation-cn", "4"), ("tab:matched-objectives-cn", "5"),
+                            ("tab:scale-review-cn", "6"), ("tab:certified-grid-cn", "A.1")):
             if key not in references or labels[key]["number"] != number:
                 raise ValueError(f"Expected linked {key} to have number {number}")
         body, marker, appendix = tex.partition(r"\appendix")
@@ -234,19 +241,6 @@ def compile_and_inspect(folder, clean=False):
     return record
 
 
-def render_previews(evidence, qa):
-    previews = {}
-    rows = evidence["labels"]
-    keys = [key for key in rows if key.startswith(("alg:", "tab:", "fig:", "app:"))]
-    pages = sorted({rows[key]["page"] for key in keys})
-    with pymupdf.open(PAPER / MAIN.with_suffix(".pdf")) as doc:
-        for page in pages:
-            name = f"{MAIN.stem}_p{page:02d}.png"
-            doc[page-1].get_pixmap(matrix=pymupdf.Matrix(1.4, 1.4), alpha=False).save(qa / name)
-            previews[name] = [key for key in keys if rows[key]["page"] == page]
-    return previews
-
-
 def publish():
     if not shutil.which("latexmk") or not shutil.which("xelatex"):
         raise RuntimeError("Both latexmk and XeLaTeX are required")
@@ -254,13 +248,13 @@ def publish():
         raise FileNotFoundError(PAPER / "latexmkrc")
     local = compile_and_inspect(PAPER)
     graphics = graphic_files(PAPER, MAIN)
+    if len(graphics) != 7:
+        raise ValueError(f"Expected the seven published figures, found {sorted(graphics)}")
     relative_files = {Path("latexmkrc"), MAIN, MAIN.with_suffix(".pdf"), *graphics,
                       Path("cas-dc.cls"), Path("cas-common.sty"), Path("thumbnails/cas-email.jpeg"),
                       Path("submission/JMS_CAS_highlights.txt")}
     output = PAPER / "output"
     output.mkdir(exist_ok=True)
-    qa = PAPER / "revisions/20261203_qualitative_abstract"
-    qa.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="rldmct_submission_") as work:
         work = Path(work).resolve()
         if work.is_relative_to(PAPER.parent):
@@ -293,12 +287,15 @@ def publish():
             os.replace(stage, destination)
         finally:
             stage.unlink(missing_ok=True)
+    pdf = PAPER / MAIN.with_suffix(".pdf")
+    mirror = output / "pdf" / pdf.name
+    mirror.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(pdf, mirror)
     report = dict(zip_file=destination.relative_to(PAPER).as_posix(), zip_sha256=digest(destination.read_bytes()),
                   clean_rebuild="Fresh extraction outside the repository; the manuscript PDF was removed before recompilation.",
                   external_rebuild_matches=True, entries=entries, manuscript=local,
-                  clean_rebuild_passes=rebuilt["xelatex_passes"],
-                  visual_previews=render_previews(local, qa))
-    report_path = qa / "build_report.json"
+                  clean_rebuild_passes=rebuilt["xelatex_passes"])
+    report_path = PAPER / "submission/validation_cn.json"
     temporary = report_path.with_suffix(".json.tmp")
     temporary.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(temporary, report_path)

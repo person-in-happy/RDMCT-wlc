@@ -2,26 +2,20 @@
   {
     "asset": "Figure1.pdf",
     "source": "figures/revision_20261127/fig_system_pjob_cn.pdf",
-    "source_sha256": "e9bc7d0b60abdb0cc2214bfd24b22c1893a345a2684c040920f08034ab1a7c0c",
-    "sha256": "b9158c12de32a6ca8e38f6c73e506d90c6f6c69a21512fe362940ca39d05135d"
+    "source_sha256": "2325d520ee9747a3df9591ab74c666dce605c72251f97912a8310546ae8dd2aa",
+    "sha256": "53b5623028f7decdb604b2c56956a9eb00a6877d07c5f9c5ac34e97eadced85e"
   },
   {
     "asset": "Figure2.pdf",
     "source": "figures/revision_20261127/fig_single_source_pjob_cn.pdf",
-    "source_sha256": "860f93dbedaae9ac74e754b86aa2b370e9dafb9ad942a7c69237c0a8862f457b",
-    "sha256": "b98bd9a7e8750464b55d019565cec7714df7ce62201273dc38fc75aec927a60b"
+    "source_sha256": "4c140a51cfd968b9c734d539dfeaff1e5a0adb20cc0c4ac6f2b6212677d38ad2",
+    "sha256": "c748e8652bd8d502f9f2f569faa39854de6e729b25cfb89e124a9792e5722afe"
   },
   {
-    "asset": "Figure3a.pdf",
+    "asset": "Figure3.pdf",
     "source": "figures/compact_20261117/fig_chain_cn_nature.pdf",
     "source_sha256": "31950f21ca47f2d6d245bca5e841bf4933b6b0736d3804426514473f4c1dea4d",
     "sha256": "6906c966dbd7b7a09f3330c0bbf3b3444893037c8bfdfa8f725e2f6019fff079"
-  },
-  {
-    "asset": "Figure3b.pdf",
-    "source": "figures/review_20261125/terminal_choices.pdf",
-    "source_sha256": "5a9b771da75b96593b496e286a3cb32f6fafeb51f38d367a04fda3b3f97449be",
-    "sha256": "63938653a82362c5da647c9f613908c6f45d6783befdee947204d705e7f11695"
   },
   {
     "asset": "Figure4.pdf",
@@ -31,35 +25,124 @@
   },
   {
     "asset": "Figure5.pdf",
-    "source": "figures/table2_resources_20261201/gantt_B4.pdf",
-    "source_sha256": "ad2b015ad2bcb3a55bda12f29fbde3784437b18dfb6d40fba0743ef389d437cc",
-    "sha256": "69bca0041779a2d3bcae8e8cdeb6e93c5554cd7610dd11ce1a485569b71f7da1",
-    "case": "B4",
-    "schedule_sha256": "6f464eb921f144c898d95bd2eb89a2852570c0141a8f57759bbaeabcaa3aed9a",
+    "source": "figures/gantt_20261126/fig_schedule_n4_square_cn.pdf",
+    "source_sha256": "266375231b50ea3b308003ce0585f8cfe6c2d528124511619d4d8db7e46feda5",
+    "sha256": "8841f9374a08b3cdaa0b834cdabfa79ea4f150cbe9d0d28d9a8769f7cbfb5bc1",
+    "schedule": "results/chamber_wait_20261126/holding_tiebreak/n4/schedule.json",
+    "schedule_sha256": "c448a58983ab2cdcf0f96a07250078df6e25d527f043107ec44abdfb2c9425e5",
+    "n": 4,
+    "certificate": "results/chamber_wait_20261126/holding_tiebreak/n4/evidence.json",
+    "certificate_sha256": "c289dcb9249eabad8ea98093c84950cf5bf08d4f5ac9e16b74642f139eaaa4a2",
     "cmax": 397.0,
     "equipment_end": 408.0,
-    "intervals": 153
+    "secondary": 0.0,
+    "intervals": 147,
+    "events": 52,
+    "legend_rows": [
+      [
+        "ATR pick",
+        "ATR place",
+        "Loaded move",
+        "Wafer hold",
+        "Align",
+        "LL pump",
+        "LL vacuum wait",
+        "LL vent",
+        "Atm. wait"
+      ],
+      [
+        "VTR pick/place",
+        "Process",
+        "Chamber wait",
+        "Rotate",
+        "Empty move/reset"
+      ]
+    ],
+    "figure_size_inches": [
+      6.5,
+      3.0740000000000003
+    ]
   },
   {
     "asset": "Figure6.pdf",
-    "source": "figures/table2_resources_20261201/gantt_D1.pdf",
-    "source_sha256": "041494047688ea653efe593a5edead28386eeb5be283ef874f97c7f56df71406",
-    "sha256": "6b443d1b4c76000f8886395ae37122631637e61936e747c3b8676c22c945d302",
-    "case": "D1",
-    "schedule_sha256": "5f7f6ca6f797fc9da9eae53ba8733cee2f8a3e41b87f254f453a902e9e962208",
-    "cmax": 1068.000001,
-    "equipment_end": 1086.000001,
-    "intervals": 529
+    "source": "figures/gantt_20261126/fig_schedule_n16_square_cn.pdf",
+    "source_sha256": "67aeb8fdeeef3bd2bb886df4c3718fac98d2bb28460a012eea79eaf4d48d27d1",
+    "sha256": "148936f9b3e55ebb491096ed117852f518a04eff0b20e4b9e6fe9ad7c6edadad",
+    "schedule": "results/chamber_wait_20261126/holding_tiebreak/n16/schedule.json",
+    "schedule_sha256": "662774eea3c41e54b5451d6ec6f0fc3a448d3d178d8c1287410bce89ef8ac2ee",
+    "n": 16,
+    "certificate": "results/chamber_wait_20261126/holding_tiebreak/n16/evidence.json",
+    "certificate_sha256": "0c95d801ca842d35510e36ddebdb0e366d4a45fd2b047f7a6e1242d8d5c57557",
+    "cmax": 896.0,
+    "equipment_end": 914.0,
+    "secondary": 78.0,
+    "intervals": 486,
+    "events": 152,
+    "legend_rows": [
+      [
+        "ATR pick",
+        "ATR place",
+        "Loaded move",
+        "Wafer hold",
+        "Align",
+        "LL pump",
+        "LL vacuum wait",
+        "LL vent",
+        "Atm. wait"
+      ],
+      [
+        "VTR pick/place",
+        "Process",
+        "Chamber wait",
+        "Rotate",
+        "Empty move/reset"
+      ]
+    ],
+    "figure_size_inches": [
+      6.5,
+      2.918
+    ]
   },
   {
     "asset": "Figure7.pdf",
-    "source": "figures/table2_resources_20261201/gantt_F3.pdf",
-    "source_sha256": "358c5390cd8588e8327158842feef438a12fbe02250edbd1312b3d93f780e4a3",
-    "sha256": "64306d0e1039e33d630421d093d5390003335514bca302e395b0791e8c3bc0aa",
-    "case": "F3",
-    "schedule_sha256": "244ad6054b669a621a009147c4f9ab1cafbe4f44b318b2960dd707bceda00b1d",
-    "cmax": 7341.914803810609,
-    "equipment_end": 7714.155083614154,
-    "intervals": 3902
+    "source": "figures/gantt_20261126/fig_schedule_n75_square_cn.pdf",
+    "source_sha256": "d249137cec99ec57ba5d5ef3c4d1128315d46bdc55d0341ad2c557d3c0360f72",
+    "sha256": "e37451d5765ad972bed12a1065fe75aad533420c931129e6ff0d068cd8f2c682",
+    "schedule": "results/chamber_wait_20261126/n75_first_parallel_sync/result.json",
+    "schedule_sha256": "ea6ffb9ae83ef2e94559c1ab705610458f456c3f2bbf8b1c56917aa0c6f7b685",
+    "n": 75,
+    "certificate": "results/chamber_wait_20261126/n75_first_parallel_sync/evidence.json",
+    "certificate_sha256": "d484e3699f7466c80844f3aa8efbf6218601b5d70de0b37b3b3aa498003df133",
+    "cmax": 6050,
+    "equipment_end": 6533,
+    "secondary": 1366.6933333333334,
+    "intervals": 3278,
+    "events": 1045,
+    "legend_rows": [
+      [
+        "ATR pick",
+        "ATR place",
+        "Loaded move",
+        "Wafer hold",
+        "Align",
+        "LL pump",
+        "LL vacuum wait",
+        "LL vent",
+        "Atm. wait"
+      ],
+      [
+        "VTR pick/place",
+        "4×1 process",
+        "2×2 process",
+        "Chamber wait",
+        "Rotate",
+        "Empty move/reset",
+        "Clean"
+      ]
+    ],
+    "figure_size_inches": [
+      6.5,
+      3.0740000000000003
+    ]
   }
 ]

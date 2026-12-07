@@ -1,4 +1,4 @@
-> **2026-11-27 稿件入口**　见[中英文稿与配套材料](README.md)。下文记录早期实验及相应历史稿件。
+> 现行稿件及投稿文件见[稿件入口](README.md)。下文的文件名、哈希和页数记录 2026 年 8 月的版本。
 
 ---
 
@@ -6,7 +6,7 @@
 
 ## Preserved original version
 
-The original manuscript requested by the author remains unchanged. Its frozen SHA-256 values are:
+The original manuscript had the following SHA-256 values when frozen.
 
 | File | SHA-256 |
 | --- | --- |

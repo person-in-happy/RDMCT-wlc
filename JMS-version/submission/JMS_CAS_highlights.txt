@@ -1,4 +1,5 @@
-- Reusable auxiliary wafers link chamber cleaning to product transfers.
-- With a shared makespan schedule, staged search improved 4 of 7 process scores.
-- In 16-wafer trials, refining the initial schedule cut mean makespan by 38 s.
-- Fewer cleanings shortened the 75-wafer schedule but widened the residence range.
+- The model tracks auxiliary wafers reused for both full chamber loads and cleaning.
+- Two-wafer units represent parallel loads and pairs retained across chain cycles.
+- The initial search refines transfers while preserving wafer pairs and cycle types.
+- A learned policy uses variable roles to select cuts in the makespan search.
+- The second stage weighs wafer residence and early cleaning within the makespan bound.

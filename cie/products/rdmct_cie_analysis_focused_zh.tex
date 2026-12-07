@@ -1,120 +1,142 @@
 % !TeX program = xelatex
 % !BIB program = biber
-\documentclass[preprint,12pt,nonatbib]{elsarticle}
+% Single-column CAS template linked by the journal's Guide for Authors.
+\PassOptionsToPackage{no-math}{fontspec}
+\PassOptionsToPackage{hyperfootnotes=false}{hyperref}
+\AddToHook{package/hyperref/before}{\RequirePackage{float}}
+\documentclass[a4paper,fleqn,doubleblind]{cas-sc}
 \IfFileExists{ctex-fontset-fandol.def}
   {\usepackage[UTF8,scheme=plain,fontset=fandol]{ctex}}
   {\usepackage[UTF8,scheme=plain,fontset=windows]{ctex}}
-\abstracttitle{摘要}
-\keywordtitle{关键词}
-\renewcommand{\figurename}{图}
-\renewcommand{\tablename}{表}
-\usepackage{amsmath,amssymb,mathtools}
-\usepackage{booktabs,array,multirow}
-\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
-\usepackage{caption,graphicx,enumitem,placeins,float,flafter,lineno}
-\usepackage[margin=22mm]{geometry}
-\usepackage{xurl,xcolor}
-\definecolor{CiteBlue}{HTML}{0072B2}
+\usepackage[american]{babel}
+\AtBeginDocument{\renewcommand{\figurename}{图}\renewcommand{\tablename}{表}\renewcommand{\abstractname}{摘要}}
+\usepackage{csquotes,mathtools,pdflscape,enumitem,placeins}
+\usepackage{algorithm,algpseudocode,tabularx,xurl,lineno}
+\floatname{algorithm}{算法}
+\algrenewcommand{\algorithmicrequire}{\textbf{输入}}
+\algrenewcommand{\algorithmicensure}{\textbf{输出}}
 \usepackage[backend=biber,style=apa,natbib=true,doi=true,url=true]{biblatex}
 \addbibresource{rdmct_cie_current_references.bib}
-\usepackage[colorlinks=true,citecolor=CiteBlue,linkcolor=CiteBlue,urlcolor=CiteBlue]{hyperref}
-\hypersetup{pdfauthor={},pdftitle={满片加工约束下双源混流旋转腔组合设备的双目标调度}}
-\journal{Computers \& Industrial Engineering}
-\captionsetup{font=small,labelfont=bf,labelsep=space}
+\newcommand{\tableheadlines}[2]{\begin{tabular}[c]{@{}c@{}}#1\\#2\end{tabular}}
+\newcolumntype{Z}[1]{>{\centering\arraybackslash}m{#1}}
+\graphicspath{{figures_current/}}
 \setlength{\emergencystretch}{3em}
-\setcounter{topnumber}{3}
-\setcounter{totalnumber}{4}
-\renewcommand{\topfraction}{0.9}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
 \renewcommand{\textfraction}{0.08}
-\renewcommand{\floatpagefraction}{0.72}
+\renewcommand{\floatpagefraction}{0.78}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\setlength{\textfloatsep}{10pt plus 3pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\ExplSyntaxOn
+\AddToHook{env/keywords/after}{\box_gset_wd:Nn \g_stm_key_box { 0pt }}
+\ExplSyntaxOff
+\AddToHook{begindocument/end}{\renewcommand{\lastpage}{\PreviousTotalPages}}
 \begin{document}
-\raggedbottom
-\begin{frontmatter}
-\title{满片加工约束下双源混流旋转腔组合设备的双目标调度}
+\shortauthors{}
+\shorttitle{双源混流旋转腔组合设备的双目标调度}
+\title[mode=title]{满片加工约束下双源混流旋转腔组合设备的双目标调度}
 \begin{abstract}
-针对满片加工约束下双源混流旋转腔组合设备的耦合调度问题，建立以总加工时间和工艺目标为双目标的混合整数模型，综合考虑
-非加工驻留、加工节奏稳定和腔室污染度。设计基于批次任务与PW对的编码、解码以及结构化初始解策略，并提出基于强化学习
-选割的两阶段算法RL-DMCT，在HEM选割算法基础上引入变量角色特征与候选割重排，结合分层初始解优化总加工时间，再在给定
-时间上界和交接结构内优化工艺目标。实验中，在2、4、8片等量混合实例均获得同时达到双目标下界的排程；16片混合实
-例保持总加工时间810~s时，工艺目标均值降低65.14\%；4片混合实例的消融对照中，相较HEM，总加工时间均值由403降至
-398~s，移除初解分层改进后增至406.33~s。Pareto前沿与甘特图分别从目标支配关系和资源时序两方面展示排程质量。
+旋转工艺腔要求加工时工位满载，产品晶圆未占用的工位由实体辅助晶圆补足，两类晶圆共用腔室和机械手。能使批次尽早完工的搬运次序仍可使不同产品在腔内等待不同的时间。本文为具有并行和链式加工模式的双源混流组合设备建立混合整数调度模型。首要目标是末片产品返回原装载端口的时刻，次要目标综合非加工驻留均值、同配方最大驻留极差的平方惩罚及清洁前未用的生产周期。算法以分层改进的可行排程为初解，在强化学习选割中引入变量角色特征，并对候选割重排。算法在第一阶段搜索工期更短的排程，随后切换到第二阶段，在所得工期上界内最小化工艺代价。42个实例的阈值实验中，部分小规模实例的工期达到下界。对一个16片混合批次，分层搜索在保持与顺序优化相同的810~s工期时，将工艺代价由980.25降至934.5等效秒。对16片与50片混合批次的配对消融中，分层改进初解在三个求解种子上均改善了两项目标。
 \end{abstract}
-
-\begin{keyword}
-组合设备 \sep 双源混流 \sep 满片加工 \sep 双目标调度 \sep 强化学习 \sep 结构化初始解
-\end{keyword}
-
-\end{frontmatter}
+\begin{keywords}[关键词]
+Cluster tools \sep Dual-source mixed flow \sep Full-occupancy processing \sep Lexicographic optimization \sep Reinforcement learning \sep Structured initialization
+\end{keywords}
+\maketitle
+\hypersetup{pdfauthor={},pdftitle={满片加工约束下双源混流旋转腔组合设备的双目标调度},pdfsubject={Computers and Industrial Engineering},pdfproducer={XeLaTeX}}
 \modulolinenumbers[5]
 \linenumbers
+
 \section{引言}
 
-等离子体增强化学气相沉积（plasma-enhanced chemical vapor deposition，PECVD）是一种重要的半导体薄膜沉积工艺，
-先进制程中的三维器件结构与多层薄膜集成提高了沉积均匀性要求，同时设备需要满足高吞吐量生产需求\citep{xia2016pecvd,kim2023onstack}。
-为增加单个设备的并行处理能力，半导体设备采用多空间工艺模块与多指机械手，
-并通过组合设备（cluster tools，CTs）将工艺模块、机械手和装载锁连接为连续的晶圆加工路径。其中，CTs的可行运行时序由工
-艺加工与搬运时间、装载锁切换、腔室清洁和驻留约束共同决定\citep{pan2018survey}。
+{\emergencystretch=1em
+等离子体增强化学气相沉积（plasma-enhanced chemical vapor deposition，PECVD）常用于先进制程半导体薄膜制备，
+先进制程中的三维器件结构与多层薄膜集成对沉积均匀性提出了更高要求\citep{xia2016pecvd,kim2023onstack}，设备还
+须满足高吞吐量和复杂工艺要求。组合设备（cluster tool，CT）通过机械手和装载锁（load lock，LL）连接多个工艺模块。
+采用多工位模块可让多片晶圆同时加工，但一批晶圆何时完成，还取决于机械手搬运、装载锁压力切换和腔室清洁的时序，以
+及晶圆的驻留时限\citep{pan2018survey}。
+\par}
 
-多指机械手可以同时持有多片晶圆，提高一次搬运的片数\citep{gu2024applied,gu2024multifinger}。
-本文所研究的四工位旋转腔CTs配置四指真空机械手（vacuum transfer robot，VTR）和双指大气机械手（atmospheric transfer robot，ATR）：
-VTR有两个洁净位置和两个脏片位置，分别用于持有已完成和尚未完成工艺加工的产品晶圆。ATR可同时持有两片晶圆，VTR每次可访问旋转腔的两个工位。
-因此，本文以两片晶圆组成的PW对为最小单元进行建模，为各PW对分配加工腔室和加工周期，并安排装卸与搬运时刻。对内两片晶圆的供片、
-对准和回片动作分别设置时刻变量，以描述单片操作及成对搬运。
+为满足高吞吐量需求，设备厂商通过增加机械臂来提高机械手的搬运能力，本文研究的CT有两个四工位旋转腔，配备四臂真空机
+械手（vacuum transfer robot，VTR）和双臂大气机械手（atmospheric transfer robot，ATR）。多臂机械手可在一次搬
+运中持有多片晶圆\citep{gu2024applied,gu2024multifinger}。VTR的两个洁净位置用于搬运已完成全部加工的产品晶圆，
+两个脏片位置用于尚未完成加工的产品晶圆。两种机械手均可同时取放两片晶圆，而VTR每次只能操作旋转腔前侧的两个工位。
 
-机械手的搬运次序决定何时能填满腔室，也决定先放入的晶圆须在腔内等待多久。含碳薄膜等难清理的工艺要求加工时每个工位都有晶圆覆盖，以保护工位底座。产品不足四片时，以辅助晶圆补足空位。辅助晶圆不计入产品产出，归还后可再次使用，其搬运占用机械手和腔室。产品由大气侧装载端口（load port，LP）供给，经对准器（aligner，AL）和装载锁（load lock，LL）进入工艺腔。加工结束后，VTR将产品放入下装载锁，ATR再将产品取出并放入原LP的晶圆盒，称为回片。单源配置从大气侧供给产品和辅助晶圆；双源配置从大气侧供给产品，从真空存储区供给辅助晶圆，两者在工艺腔内汇合（图~\ref{fig:system-zh-new}）。
+先进制程同时带来了复杂的工艺要求，例如对于含碳薄膜等沉积物难以清除的工艺，加工时需要让四个工位均有晶圆覆盖，以保
+护工位底座，实现满片加工。产品晶圆不足时，实体辅助晶圆补足空位并承接沉积物。辅助晶圆可重复使用，不计入产品产出，
+装卸和搬运会占用机械手和腔室。产品晶圆从大气侧装载端口（load port，LP）的晶圆盒出发，经过对准器（aligner，AL）
+和上装载锁进入真空区，加工后经下装载锁返回原晶圆盒。上、下装载锁彼此独立，各有两个槽位。单源配置从大气侧供给产品
+和辅助晶圆。双源配置的辅助晶圆则从真空存储区供给，两种晶圆在工艺腔汇合，如图~\ref{fig:system-zh-new}所示。图中CH2、CH3为工艺腔，P和D分别表示产品片与辅助片，U1、U2及L1、L2分别为上、下装载锁的槽位。
 
-\begin{figure}[!htbp]
+\begin{figure}[pos=!htbp]
 \centering
-\includegraphics[width=.72\linewidth]{figures_current/fig_system_pjob_cn.pdf}
+\includegraphics[width=0.69\linewidth]{fig_system_pjob_cn.pdf}
 \caption{双源混流旋转腔组合设备拓扑与晶圆加工路径}
 \label{fig:system-zh-new}
 \end{figure}
 
-四工位旋转腔支持$4\times1$并行加工和$2\times2$链式加工。并行模式下，四片晶圆同时完成一次工艺加工。链式模式下，每片产品连续参加两个加工周期，两个周期之间须旋转腔室并更换一对晶圆，链首和链尾有辅助晶圆只参加一个周期。两种模式下产品所需的总工艺加工时长相同，搬运次序与腔室占用时间不同。
+四工位旋转腔在满片约束下支持多种工艺模式，其中具有代表性的是$4\times1$
+并行加工与$2\times2$链式加工。并行模式下，四片晶圆同时完成一次工艺加工，加工后全部换出。链式模式下，每片产品在同
+一腔室连续参加两个加工周期。相邻两个链内周期之间，腔室旋转并更换一对晶圆，另一对留在腔内继续加工。链首和链尾用于
+补位的辅助晶圆各只参加一个周期。两种模式下每片产品所需的总工艺加工时长相同，但装卸次序和腔室占用时间不同。
 
-已有CTs研究建立了工艺加工、搬运与吞吐率之间的解析关系\citep{perkinson1994throughput}，并通过线性规划、启发式和时间
-Petri网求解带驻留约束的排程\citep{rostami2002optimal,wu2010closedform,qiao2012sojourn}。研究范围进一步扩展到重
-入工艺、多类晶圆和可选工艺模块\citep{qiao2014revisiting,wang2020multiple,wang2025virtualcell}。四指机械手与四空
-间模块的洁净/脏手分工及稳态周期分析，以及两类晶圆投放与搬运的联合优化，为复杂设备结构提供了建模基础\citep{gu2024multifinger,yang2025miptwowafers}。
+工序间的等待上限影响生产线的产出和上游设备的控制\citep{lee2018waiting}。在组合设备中，工艺加工与机械手搬运的时长
+共同决定设备吞吐率\citep{perkinson1994throughput}。晶圆在工艺模块和机械手中还有驻留时限，这些时限约束了单臂和双
+臂设备可采用的取放次序与时刻\citep{rostami2002optimal,wu2010closedform,qiao2012sojourn}。组合设备调度模型还考
+虑了模块重入\citep{qiao2014revisiting}、多类晶圆共用设备\citep{wang2020multiple,yang2025miptwowafers}及启用
+的工艺模块数量\citep{wang2025virtualcell}。针对四臂机械手服务四工位旋转腔的情形，\textcite{gu2024applied}给出四种稳态任务序列，用线
+性规划分别求取满足驻留时限的最短循环时间。
 
-周期清洁调度采用任务序列枚举、部分装载与时刻控制、虚拟晶圆占位和腔室状态触发等方式协调清洁与
-生产\citep{kim2013cleaning,yu2020delay,qiao2022binary,li2022conditioncleaning}。共享缓冲同步和动态动作筛选用于
-避免故障停机与非周期运行中的死锁\citep{zhu2025failuredeadlock,kim2025noncyclicdeadlock}，等待约束还关系到设备产
-出和上游控制\citep{lee2018waiting}。对满片加工的设备而言，清洁同时改变生产链分段、辅助晶圆占用和真空机械手次序，单独安排
-产品工艺加工或清洁时刻难以完整表示这些依赖关系。
+清洁会占用原可用于生产的工艺腔室，已有研究通过安排加工与清洁的任务次序、调整装载与动作时刻，或按腔室状态触发清洁，
+协调生产和清洁\citep{kim2013cleaning,yu2020delay,li2022conditioncleaning}。\textcite{qiao2022binary}在稳态序列中插入虚拟晶圆，
+为清洁预留时间，再用二元整数规划优化驻留约束下的吞吐率。清洁会改变生产链的分段，也会改变辅助片可用时间及
+可用容量。因此，哪些产品同炉加工、何时借还辅助片，以及何时装卸清洁所需的晶圆，须在同一排程中确定。
 
-Gu等针对四工位旋转腔、四指机械手和驻留限制，给出四种稳态机械手任务序列，并分别用线性规划优化循环时间\citep{gu2024applied}。Qiao等在稳态任务序列中插入虚拟晶圆，为腔室清洁腾出时间，并用二元整数规划优化满足驻留限制的吞吐率\citep{qiao2022binary}。有限批次还需要决定首尾的补位方式。尤其在链末，先取出辅助片可以少转一次，先取出产品则可能缩短产品的腔内驻留。周期清洁又会改变可供下一个产品对借用的辅助片及机械手的可用时刻。这些选择决定哪些晶圆可以同炉加工，以及末片产品何时完成回片。
+在同一工期下，不同的装卸次序可以产生不同的驻留时间，字典序优化按生产指标的优先次序区分这些排程。在并行机调度中，
+已有方法对从大到小排列的机器完工时刻逐项优化\citep{eiter2023lex}，或在光刻总质量损失最小时再缩短总拖期\citep{chen2023photolithography}。
+\textcite{cheng2022assembly}在装配作业车间优先最小化各产品最终完工时刻之和，再通过工序右移，在保持该目标值的条件下缩短零件总库存时间。
+在单臂组合设备的单晶圆循环中，\textcite{zhu2020postprocessing}在最大吞吐率下调整机械手等待时间，以缩短加工后驻留并减小工序间的驻留差异。
 
-Zhu等为带多功能工艺模块的双臂组合设备学习机械手调度策略，按不同模块配置评价总加工时间与加工后驻留\citep{zhu2026multifunction}。本文由物理模型控制搬运动作，学习策略作用于混合整数线性规划（mixed-integer linear programming，MILP）求解器中的割选择\citep{tang2020cut,huang2022cutranking,paulus2022looking}。Wang等提出的HEM选割算法采用层次序列模型（hierarchical sequence model），通过强化学习决定选割数量及有序子集\citep{wang2023hem,wang2024hem}。本文以这一已有算法为基础，将变量角色特征引入候选表示，并结合策略偏好、角色覆盖和候选代表性设计候选割重排，形成面向联合调度模型的选割策略。该模块与PW对编码、结构化初始解及两阶段目标衔接共同用于双源混流调度。
+为避免搬运死锁，已有研究在模块故障时协调共享缓冲区的操作，在非周期运行中筛选机械手的可行动作\citep{zhu2025failuredeadlock,kim2025noncyclicdeadlock}。
+\textcite{zhu2026multifunction}用强化学习选择双臂组合设备的机械手动作，并比较多功能工艺模块不同配置下的总加工时间和加工后驻留。
+学习策略也可用于混合整数线性规划（mixed-integer linear programming，MILP）求解器的割选择\citep{tang2020cut,huang2022cutranking,paulus2022looking}。
+\textcite{wang2023hem,wang2024hem}的层次序列模型（hierarchical sequence model，HEM）联合学习选割数量、子集及其加入次序，为学习策略与数学规划求解器的结合提供了基础。
 
-本文研究有限批次中产品加工、辅助片借还与清洁的联合调度，主要贡献如下。
+本文进一步研究多工位旋转腔CT在同时满足吞吐量和驻留等工艺需求的前提下产品与实体辅助晶圆的联合流动：满片约束
+将产品配对、链式跨周期占位、辅助片借还和清洁分段联系起来，而旋转可达性与共享机械手又使这些选择共同影响产品
+回片与腔内驻留。针对这一耦合结构，主要贡献如下：
+
 \begin{enumerate}[leftmargin=*]
-\item 建立满片加工约束下双源混流旋转腔组合设备的双目标联合模型。以PW对描述两种工艺模式及链式产品的连续占位，联合决定配对、分腔、辅助片复用、清洁和搬运，以总加工时间和综合非加工驻留、加工节奏稳定及腔室污染度的工艺目标评价排程。
-\item 设计基于批次任务与PW对的编码、结构化初始解和晶圆级解码策略。按任务与来源LP建立产品计数及实际身份映射，依次构造配对、分腔与加工周期，并以结构保持的分层改进获得初始可行上界；求解后按取出次序恢复实际晶圆编号，保留来源、资源指派和动作时刻，实现模型赋值与晶圆排程的衔接。
-\item 提出基于强化学习选割的两阶段双源混流组合设备求解算法RL-DMCT。在已有HEM选割算法基础上引入变量角色特征，将学习策略输出与角色覆盖、候选代表性重排相结合；第一阶段由结构化初解启动总加工时间搜索，第二阶段继承时间上界和主要离散决策，优化两片晶圆是否同步取出或放入以及各动作的起止时刻以降低工艺目标。通过单目标与两阶段对照、初解及选割组件消融评价算法作用。
+\item 建立满片加工约束下双源混流旋转腔组合设备的双目标联合模型。以两片晶圆组成的PW对描述两种工艺模式及链式产品的连续占位，
+联合决定配对、分腔、辅助片复用、清洁与搬运，以总加工时间为首要目标，并综合非加工驻留、加工节奏稳定及提前清洁代价评价工艺目标。
+\item 设计与联合模型相衔接的结构化构造和分层改进方法。依据任务库存编码，构造PW对、腔室分配与加工周期，
+再逐层释放时序和部分离散决策以改善初始可行上界，最后解码得到晶圆级可执行排程。
+\item 在HEM基础上构建选割模块RL-DMCT-S，扩展变量类型与目标角色特征，并结合策略偏好、角色覆盖及候选代表性重排候选割。
+将其与结构化初解及分阶段搜索结合，形成RL-DMCT，在有限计算预算内先缩短工期，再切换到第二阶段，在所得工期上界内降低工艺代价。
 \end{enumerate}
 
-\FloatBarrier
 \section{旋转腔组合设备双目标调度模型}
-\setcounter{equation}{0}
+\label{sec:model-cn}
 
-模型输入包括动作时长、资源容量、驻留上限、污染度阈值和辅助晶圆数量，输出为具体晶圆的资源指派及动作起止时刻。
-表~\ref{tab:symbol-cn-a}定义输入常量与集合，表~\ref{tab:symbol-cn-b}定义主要决策变量及辅助变量，其余符号在正文首次使用处定义。
+模型输入包括动作时长、资源容量、驻留上限、污染度阈值和辅助晶圆数量，输出为具体晶圆的资源占用及动作起止时刻。
+表~\ref{tab:symbol-cn-a}列出模型的输入参数与集合，表~\ref{tab:symbol-cn-b}列出决策变量与辅助变量。其余符号在首次使用处定义。
 所有时刻和时长的单位均为秒，数量的单位为片、对或周期。模型中的实数变量和整数变量均取非负值。
 
-\begin{table}[!htbp]
-\centering\small
-\caption{输入参数与集合}
+\begin{table}[pos=t,width=\columnwidth]
+\raggedright\footnotesize
+\caption{模型输入参数与集合}
 \label{tab:symbol-cn-a}
-\renewcommand{\arraystretch}{1.03}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}C{0.20\textwidth}C{\dimexpr0.80\textwidth-8pt\relax}@{}}
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
 \toprule
-符号 & 定义\\\midrule
+\textbf{符号} & \textbf{定义}\\\midrule
 $\mathcal J,\mathrm{Pjob}_j$ & 批次任务集合$\mathcal J=\{1,\ldots,J\}$及任务$j$的产品集合$\mathrm{Pjob}_j$。\\
 $\mathcal L_j,\ell_{jk}$ & 任务$j$实际晶圆编号的升序表及其第$k$片产品的来源LP。\\
 $N_{j\ell},N_j,N_\zeta,N_\psi,N$ & 分别为任务与LP的产品数、任务产品数、两种工艺各自的产品数及全批产品数。\\
-$m_j,\mathcal M,\mathcal C_j$ & 任务类型$m_j\in\mathcal M=\{\zeta,\psi,\mathrm{cl}\}$，依次表示$4\times1$、$2\times2$与清洁；非空可加工腔室集合$\mathcal C_j\subseteq\mathcal C=\{\mathrm{CH2},\mathrm{CH3}\}$。\\
+$m_j,\mathcal M,\mathcal C_j$ & 产品任务类型$m_j\in\{\zeta,\psi\}$；PW对与周期类型集合$\mathcal M=\{\zeta,\psi,\mathrm{cl}\}$，依次表示$4\times1$、$2\times2$与清洁；非空任务可加工腔室集合$\mathcal C_j\subseteq\mathcal C=\{\mathrm{CH2},\mathrm{CH3}\}$。\\
 $\mathcal P,\mathcal Q_c,\mathcal I$ & PW对集合$\mathcal P=\{1,\ldots,P_{\max}\}$、腔室周期集合$\mathcal Q_c=\{1,\ldots,Q_{\max}\}$及晶圆路线任务集合$\mathcal I=\mathcal P\times\{0,1\}$。\\
 $T,J_{\max},P_{\max},Q_{\max}$ & 生产周期数、清洁次数、候选PW对数及每腔候选周期数的上界。\\
 $\mathcal S,\sigma$ & 来源区域$\mathcal S=\{A,V\}$分别为大气区和真空区；单源配置$\sigma=0$，双源配置$\sigma=1$。\\
@@ -129,52 +151,54 @@ $d_o,\delta_{oo'},\delta^\rho_{oo'}$ & 动作时长、前后动作的必要间�
 $H$ & 按生产周期数计的腔室污染度阈值，$H\ge2$。\\
 $\overline R_{i\rho}$ & 路线$i$在资源$\rho$的驻留上限。\\
 $B,M$ & 排程时域上界及约束松弛量$M=B+\max\{\delta_{oo'},\delta^\rho_{oo'},r_c\}$。\\
-$\delta,\gamma$ & 驻留极差平方项的时间尺度（s）及腔室污染度项的权重（s/周期）。\\
+$\delta,\gamma$ & 驻留极差平方项的时间尺度（s）及提前清洁惩罚的权重（s/周期）。\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\begin{table}[!htbp]
-\centering\small
-\caption{主要决策变量与辅助变量}
+\begin{table}[pos=t,width=\columnwidth]
+\raggedright\footnotesize
+\caption{决策变量与辅助变量}
 \label{tab:symbol-cn-b}
-\renewcommand{\arraystretch}{1.05}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}C{0.20\textwidth}C{0.16\textwidth}C{\dimexpr0.64\textwidth-16pt\relax}@{}}
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.04}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
 \toprule
-符号 & 类型 & 定义\\\midrule
-$x_{j\ell pr}$ & 二元决策 & 位置$(p,r)$是否分配任务$j$在LP $\ell$的产品，仅在$N_{j\ell}>0$时建立。\\
-$v_p,\mu_{pm},z_{pc}$ & 二元决策 & PW对启用、加工类型选择及腔室分配。\\
-$X_{pcq},K_{cqm},f_{pcq}$ & 二元决策 & PW对的周期占位、周期类型及可访问侧占位。\\
-$g_{pr\tau}$ & 二元决策 & 位置$(p,r)$是否借用辅助晶圆$\tau\in\mathcal D$。\\
-$h_{ou},y^\rho_{oo'},\gamma_{pa}$ & 二元决策 & 资源单元分配、资源使用次序及成对取出或放入的同步选择。\\
-$s_o,S_{cq}$ & 实数决策 & 动作$o$与腔室周期$(c,q)$的开始时刻。\\
-$e_o,b_o$ & 辅助变量 & 动作结束时刻$e_o$（实数）及启用标志$b_o$（二元）。\\
-$\theta_{j\ell}$ & 实数辅助 & 任务$j$在相邻非空LP之间切换取出端口的时间分界点。\\
-$n_{cq}$ & 整数辅助 & 启用周期$(c,q)$结束后的腔室污染度，以自上次清洁以来的生产周期数表征，取值$0,\ldots,H$。\\
-$F_p,F_p^\psi,X^P_{pcq}$ & 二元辅助 & PW对含产品、含$2\times2$产品及含产品对参与周期$(c,q)$的标志。\\
-$\beta_{pr},d_{pr}$ & 二元辅助 & 位置$(p,r)$的产品分配与辅助片需求。\\
-$\chi_{iA},\chi_{iV}$ & 二元辅助 & 路线$i$的大气区与真空区供片标志。\\
-$C_{\max}$ & 实数决策 & 总加工时间，即所有产品晶圆回片完成时刻的上界。\\
-$r_i,D_{\rm res},u_{cq}$ & 辅助变量 & 产品腔内非加工驻留、同配方最大驻留极差（s）及实际清洁时的污染度阈值差额。\\
+\textbf{符号} & \textbf{定义}\\\midrule
+$x_{j\ell pr}$ & 二元决策变量，表示是否将LP $\ell$中属于任务$j$的一片产品分配至位置$(p,r)$。仅当$N_{j\ell}>0$时定义。\\
+$v_p,\mu_{pm},z_{pc}$ & 二元决策变量，分别表示PW对$p$是否启用、是否采用类型$m$及是否分配至腔室$c$。\\
+$X_{pcq},K_{cqm},f_{pcq}$ & 二元决策变量，分别表示PW对$p$是否占用腔室$c$的周期$q$、该周期是否采用类型$m$及该对是否占据前侧位置。\\
+$g_{pr\tau}$ & 二元决策变量，表示位置$(p,r)$是否借用辅助晶圆$\tau\in\mathcal D$。\\
+$h_{ou},y^\rho_{oo'},\gamma_{pa}$ & 二元决策变量，分别表示动作$o$是否占用单元$u$、动作$o$是否先于$o'$使用资源$\rho$，以及对$p$的两片晶圆是否同步执行动作$a$。\\
+$s_o,S_{cq}$ & 连续决策变量，分别表示动作$o$和腔室$c$的周期$q$的开始时刻。\\
+$C_{\max}$ & 连续决策变量，表示所有产品回片完成时刻的上界，作为工期目标最小化。\\
+\addlinespace[2pt]
+$e_o$ & 连续辅助变量，表示动作$o$的结束时刻。\\
+$b_o$ & 二元辅助变量，表示动作$o$是否启用。\\
+$\theta_{j\ell}$ & 连续辅助变量，表示任务$j$从LP $\ell$转向下一个非空LP取片的时间分界点。\\
+$n_{cq}$ & 整数辅助变量，表示腔室$c$在启用周期$q$结束时的污染度，即自上次清洁以来累计的生产周期数，取值为$0,\ldots,H$。\\
+$F_p,F_p^\psi,X^P_{pcq}$ & 二元辅助变量，分别表示PW对$p$是否含产品、是否含$2\times2$产品，以及该对是否含产品且参与腔室$c$的周期$q$。\\
+$\beta_{pr},d_{pr}$ & 二元辅助变量，分别表示位置$(p,r)$是否分配给产品、是否需要辅助晶圆补位。\\
+$\chi_{iA},\chi_{iV}$ & 二元辅助变量，分别表示路线$i$上的晶圆是否由大气区供给、是否由真空区供给。\\
+$r_i,D_{\rm res}$ & 连续辅助变量，分别表示位置$i$的产品晶圆在腔内的非加工驻留时长，以及各配方组驻留极差的最大值。辅助片位置取$r_i=0$。\\
+$u_{cq}$ & 连续辅助变量，表示腔室$c$在周期$q$清洁时距污染度阈值尚余的生产周期数。该周期未清洁时取零。\\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\FloatBarrier
 \subsection{批次任务与产品晶圆编码}
 \label{sec:model-encoding-cn}
 
-每片产品晶圆恰属于一个批次任务（Pjob）。同一任务的产品具有相同的工艺模式、允许进入的腔室及其他调度条件，可以在同一腔室共同加工。任务的可用腔室集合为$\{\mathrm{CH2}\}$、$\{\mathrm{CH3}\}$或$\{\mathrm{CH2},\mathrm{CH3}\}$。
+每片产品晶圆恰属于一个批次任务（Pjob）。同一任务的产品具有相同的工艺模式、允许进入的腔室及其他调度条件，
+可以在同一腔室共同加工。任务的可用腔室集合为$\{\mathrm{CH2}\}$、$\{\mathrm{CH3}\}$或$\{\mathrm{CH2},\mathrm{CH3}\}$。
+LP $\ell$的槽位$s$对应实际晶圆编号$w=25(\ell-1)+s$。将任务$j$的实际编号升序存入$\mathcal L_j$，其第$k$项
+以$\mathrm{Pjob}_j[k]$标识，来源LP记为$\ell_{jk}$，由此统计库存$N_{j\ell}$。
 
-LP $\ell$的槽位$s$对应实际晶圆编号$w=25(\ell-1)+s$。将任务$j$的实际编号升序存入$\mathcal L_j$，其第$k$项以$\mathrm{Pjob}_j[k]$标识，来源LP记为$\ell_{jk}$，由此统计库存$N_{j\ell}$。
-
-每个对内位置保留晶圆的来源LP以及单片对准、供片和回片时刻。模型按来源LP确定晶圆盒，盒内槽号不作为决策变量。
+对分配到PW对中的每片产品晶圆，模型保留其来源LP以及单片供片、对准和回片时刻。模型按来源LP确定晶圆盒，盒内槽号不作为决策变量。
 
 \subsection{单源与双源混流物理加工路径}
 \label{sec:model-path-cn}
 
-来源选择变量与晶圆类型及配置$\sigma$满足：
+来源选择变量与晶圆类型及配置$\sigma$之间的关系为：
 
 \begin{equation}
 \begin{aligned}
@@ -184,27 +208,26 @@ LP $\ell$的槽位$s$对应实际晶圆编号$w=25(\ell-1)+s$。将任务$j$的�
 \label{eq:source-membership-cn}
 \end{equation}
 
-无论采用哪种配置，产品均由LP1--LP4供给并逐片对准。单源配置下，辅助晶圆来自LP4旁的大气存储区，与产品共用ATR和装载锁。双源配置下，辅助晶圆来自真空存储区。
+单源配置中的辅助晶圆经上装载锁进入真空区，使用后经下装载锁返回大气存储区。辅助晶圆单独供给时直接入锁；随产品入锁时，
+ATR在产品对准期间持有辅助晶圆，随后从AL取出产品，将两片晶圆一同放入上装载锁，如图~\ref{fig:single-source-cn}所示。
+双源配置中，VTR直接在真空存储区与工艺腔之间搬运辅助晶圆。两种配置中的辅助晶圆均无需对准。
 
-单源配置中的辅助晶圆经上装载锁进入真空区，使用后经下装载锁返回大气存储区。辅助晶圆单独供给时直接入锁；随产品入锁时，ATR在产品对准期间持有辅助晶圆，随后从AL取出产品，将两片晶圆一同放入上装载锁（图~\ref{fig:single-source-cn}）。双源配置中，VTR直接在真空存储区与工艺腔之间搬运辅助晶圆。两种配置中的辅助晶圆均无需对准。
-
-\begin{figure}[!htbp]
+\begin{figure}[pos=!htbp]
 \centering
-\includegraphics[width=.72\linewidth]{figures_current/fig_single_source_pjob_cn.pdf}
+\includegraphics[width=0.69\linewidth]{fig_single_source_pjob_cn.pdf}
 \caption{单源旋转腔组合设备的拓扑与晶圆路线}
 \label{fig:single-source-cn}
 \end{figure}
 
-\FloatBarrier
 \subsection{晶圆、PW对与腔室周期的匹配关系}
 \label{sec:model-assignment-cn}
 
-$4\times1$模式在相邻加工周期之间更换全部4片晶圆，$2\times2$模式每次更换2片晶圆并保留另2片继续加工。因此，
-将晶圆组织为PW对，再将PW对分配到兼容腔室及其加工周期。每个PW对包含两片晶圆，对内位置$r\in\{0,1\}$是配对索引，
-对内位置不指定物理位置；机械手持有晶圆的位置和晶圆占用的腔室工位分别由资源分配和周期指派决定。
+由于机械手可同时操作两片晶圆，且仅能访问旋转腔前侧的两个工位，模型以两片晶圆组成的PW对为基本占位单元，
+联合确定晶圆配对、兼容腔室与加工周期分配以及装卸时刻。对内位置$r\in\{0,1\}$为配对索引，不对应固定的物理位置。
+对内两片晶圆分别设置供片与回片时刻，产品晶圆另设对准时刻，以描述单片操作及成对搬运。机械手持有晶圆
+的位置和晶圆占用的腔室工位分别由资源分配和周期占用变量决定。
 
-\noindent\textbf{晶圆配对与腔室选择：}
-一个PW对可由两片产品、一片产品与一片辅助晶圆，或两片辅助晶圆组成。所有产品均须安排加工，且每个启用对内位置恰好安排一片晶圆。因此，有
+在晶圆配对层面，一个PW对可由两片产品、一片产品与一片辅助晶圆，或两片辅助晶圆组成。各来源LP的全部产品均须分配，且每个启用位置恰好容纳一片产品或辅助晶圆，因此有
 \begin{equation}
 \begin{aligned}
 \sum_{p,r}x_{j\ell pr}&=N_{j\ell},\\
@@ -213,13 +236,11 @@ $4\times1$模式在相邻加工周期之间更换全部4片晶圆，$2\times2$�
 \end{aligned}
 \label{eq:joint-membership-cn}
 \end{equation}
-第一行使各来源LP的产品分配数量与库存一致，第二行保证每个启用位置恰好分配一片产品或辅助晶圆。
 动作下标$o$可写成$(i,a)$、$(p,a)$或$(c,q,a)$，分别定位晶圆路线、PW对或腔室周期中的动作，$a$为动作标签；起止时刻统一记为$s_o,e_o$。
 
-\noindent\textbf{批次内非递减顺序出片：}
-按给定的非递减出片规则，对同一批次任务，ATR须先从编号较小的LP取出产品，才可从下一非空LP取出同一任务的产品。
+产品分配还须满足任务内的非递减出片规则：同一任务中，ATR须先从编号较小的LP取出产品，再从下一非空LP取出产品。
 $h_j(\ell)=\min\{\ell'>\ell:N_{j\ell'}>0\}$表示任务$j$在LP $\ell$之后的首个非空LP编号，集合为空时不
-建立对应变量。对每个对内位置$(p,r)$，以下$o=((p,r),\mathrm{pick})$表示从其来源LP取出该位置产品的动作。相邻非空LP之间满足：
+建立对应变量。对每个对内位置$(p,r)$，以下$o=((p,r),\mathrm{pick})$表示从其来源LP取出该位置产品的动作。相邻非空LP之间须满足以下时序约束：
 \begin{equation}
 \begin{aligned}
 0\le\theta_{j\ell}&\le B,\\
@@ -228,9 +249,9 @@ s_o&\ge\theta_{j\ell}-M(1-x_{j,h_j(\ell),pr}).
 \end{aligned}
 \label{eq:pjob-release-boundary-cn}
 \end{equation}
-时间分界点$\theta_{j\ell}$保证同一任务中较小编号LP的产品先取出。同一PW对中的两片产品若来自同一LP，ATR有两个可用位置时可同时取出。不同任务的产品可以交错取出，并在工艺相容时组对。
+其中，$\theta_{j\ell}$为相邻非空LP的取片时间分界点。同一PW对中的两片产品若来自同一LP，且ATR有两个可用位置，则可同时取出。不同任务之间允许交错取片，并可在工艺相容时组对。
 
-同一PW对中的两片晶圆应采用相容的工艺模式，并进入共同允许的腔室。令$\mathcal C(m)\subseteq\mathcal C$为可执行加工类型$m$的腔室集合，模式与腔室选择满足：
+同一PW对中的两片晶圆应采用相容的工艺模式，并进入共同允许的腔室。令$\mathcal C(m)\subseteq\mathcal C$为可执行加工类型$m$的腔室集合，模式与腔室选择须满足以下相容性约束：
 \begin{equation}
 \begin{aligned}
 \sum_m\mu_{pm}&=v_p,\qquad \sum_c z_{pc}=v_p,\\
@@ -242,7 +263,7 @@ z_{pc}+\mu_{pm}&\le1\qquad(c\notin\mathcal C(m)).
 \end{equation}
 同模式的不同任务可组对，所选腔室须属于对内产品允许腔室集合的交集；允许访问两腔的任务可将不同PW对分配至不同腔室。
 
-产品状态、链式模式标记与清洁类型之间满足：
+产品状态、链式模式标记与清洁类型满足以下逻辑约束：
 \begin{equation}
 \begin{aligned}
 F_p&\le\sum_r\beta_{pr}\le2F_p,\qquad F_p+\mu_{p,\mathrm{cl}}\le1,\\
@@ -251,10 +272,9 @@ F_p^\psi\ge F_p+\mu_{p\psi}-1.
 \end{aligned}
 \label{eq:pair-type-cn}
 \end{equation}
-对$p$含产品时，$F_p=1$，该对不能用于清洁。$F_p^\psi$仅在该对含产品且采用$2\times2$模式时取1。位置$(p,r)$所分配产品的供片与回片端口由$\sum_jx_{j\ell pr}$确定，大气侧和真空侧的辅助片需求分别由$(1-\sigma)d_{pr}$与$\sigma d_{pr}$确定。
+当PW对$p$含有产品时，$F_p=1$，该对不能用于清洁。$F_p^\psi$仅在该对含产品且采用$2\times2$模式时取1。位置$(p,r)$所分配产品的供片与回片端口由$\sum_jx_{j\ell pr}$确定，大气侧和真空侧的辅助片需求分别由$(1-\sigma)d_{pr}$与$\sigma d_{pr}$确定。
 
-\noindent\textbf{候选容量上界：}
-为联合配对与周期决策预留足够的候选编号，采用以下保守容量上界：
+为使候选编号覆盖配对、生产补位与清洁安排，采用以下保守容量上界：
 \begin{equation}
 \begin{gathered}
 T=N_{\zeta}+2N_{\psi},\qquad J_{\max}=T,\\
@@ -264,9 +284,7 @@ P_{\max}=N+T+2J_{\max},\qquad Q_{\max}=T+J_{\max}.
 \end{equation}
 每个生产周期至少含一片产品，故生产周期数不超过产品所需的工艺加工总次数$T$；每次清洁前至少有一个生产周期，故清洁次数不超过$T$。含产品对、生产补位对和清洁对分别至多为$N$、$T$和$2J_{\max}$个。这些上界涵盖允许提前清洁的安排。PW对编号计数的是从放入腔室到取出的占位任务，同一片实体辅助晶圆可参与多个先后执行的任务。
 
-\noindent\textbf{PW对与加工周期匹配：}
-设备的一次工艺加工或清洁对应一个加工周期，其中工艺加工至少含有一片产品晶圆，清洁仅由辅助晶圆占位，每个周期时均应保持四工位满片，即恰好容纳两个 PW 对。$U_{cq}$是二元辅助变量，表示腔室$c$的周期$q$是否启用。所选
-PW对的腔室与加工类型须与周期一致，因此，有：
+在周期层面，每次工艺加工或清洁均占用一个加工周期，并由两个PW对覆盖四个工位。生产周期至少含一片产品，清洁周期仅由辅助晶圆占位。令二元变量$U_{cq}$表示腔室$c$的周期$q$是否启用，则周期容量及PW对与周期的相容关系由以下约束给出：
 \begin{equation}
 \begin{aligned}
 \sum_mK_{cqm}&=U_{cq}, &\sum_pX_{pcq}&=2U_{cq},\\
@@ -282,35 +300,31 @@ X^P_{pcq}\le X_{pcq},\quad X^P_{pcq}\le F_p,\quad
 X^P_{pcq}\ge X_{pcq}+F_p-1.
 \label{eq:cycle-products-cn}
 \end{equation}
-式~\eqref{eq:cycle-capacity-cn}保证满片加工、PW对与周期相容及候选容量限制；式~\eqref{eq:cycle-products-cn}保证只有含产品对的
-占位计入生产要求。由此，生产周期至少含一个产品对，清洁周期只含辅助对。周期按编号连续启用，但不同加工模式的先后次序仍由模型确定。
+式~\eqref{eq:cycle-capacity-cn}与式~\eqref{eq:cycle-products-cn}共同保证满片加工、类型相容及候选容量限制。周期按编号连续启用，不同加工模式的先后次序由模型确定。
 
 \subsection{动作时间与先后逻辑}
 \label{sec:model-time-cn}
 
-供片时，ATR从LP的晶圆盒取出产品，放入AL，对准后取出并放入上装载锁；抽气后，VTR取出产品并放入工艺腔。回片时，VTR从腔内取出产品并放入下装载锁；放气后，ATR取出产品并放入原LP的晶圆盒。连续动作位于不同地点时，须计入机械手的移动时间。
+产品供片依次经过LP、AL和上装载锁，再由VTR送入工艺腔；加工完成后经下装载锁返回原LP。相邻动作除满足路线先后关系外，还须计入对准、装载锁压力转换及机械手移动所需的时间。
 
-\noindent\textbf{动作启用与持续时间：}
-动作启用状态由所选晶圆路线、腔室周期及搬运方式共同确定。已启用动作的持续时间为输入参数，未启用动作的起止时刻均置零；其中从LP取出产品的时长满足$d_o>0$。因此，有：
+为统一表示各类动作，由晶圆路线、腔室周期及搬运方式确定动作启用状态。已启用动作按给定时长执行，未启用动作的起止时刻均置零；其中从LP取出产品的时长满足$d_o>0$。动作时间满足：
 \begin{equation}
 0\le s_o\le B b_o,\qquad
 0\le e_o\le B b_o,\qquad
 e_o=s_o+d_ob_o.
 \label{eq:operation-time-cn}
 \end{equation}
-式~\eqref{eq:operation-time-cn}保证晶圆的取出、放入、对准以及装载锁的压力转换、腔室的旋转与加工均按给定时长执行，等待只能发生在动作之间。产品对准动作由$\beta_{pr}$启用，源端、ATR与装载锁动作由$\beta_{pr}+(1-\sigma)d_{pr}$启用，VTR供回动作由$v_p$启用。
+式~\eqref{eq:operation-time-cn}不允许延长动作本身，等待仅发生在动作之间。产品对准动作由$\beta_{pr}$启用，源端、ATR与装载锁动作由$\beta_{pr}+(1-\sigma)d_{pr}$启用，VTR供回动作由$v_p$启用。
 
-\noindent\textbf{路径对应的动作先后关系：}
-令$\mathcal A$为腔内共同动作链与各晶圆供回路线的已启用先后弧集合；供回路线按来源$\chi_{i\varsigma}$及成对搬运、单源随行入片选择启用，$\varsigma\in\mathcal S$。对弧$(o,o')\in\mathcal A$，后继须在前驱完成并经过必要间隔后开始，且后继启用时前驱也须启用：
+在动作持续时间确定后，以先后弧连接腔内共同动作链与各晶圆供回路线，记已启用弧集合为$\mathcal A$。供回路线按来源$\chi_{i\varsigma}$及成对搬运、单源随行入片选择启用，$\varsigma\in\mathcal S$。对弧$(o,o')\in\mathcal A$，后继须在前驱完成并经过必要间隔后开始，且后继启用时前驱也须启用：
 \begin{equation}
 b_{o'}\le b_o,\qquad
 s_{o'}\ge e_o+\delta_{oo'}-M(2-b_o-b_{o'}).
 \label{eq:precedence-cn}
 \end{equation}
-式~\eqref{eq:precedence-cn}连接所选路线的装载、加工与卸载事件。由布尔条件$z$启用的时序弧写为$s_{o'}\ge e_o+\delta_{oo'}-M(1-z)$。时刻均在$[0,B]$内，$M$覆盖时域与必要间隔，使未启用条件下的时序约束充分放松。
+由布尔条件$z$启用的时序弧写为$s_{o'}\ge e_o+\delta_{oo'}-M(1-z)$。时刻均在$[0,B]$内，$M$覆盖时域及必要间隔，使未启用的时序约束充分放松。
 
-\noindent\textbf{单片、批次与成对搬运动作的同步：}
-对需同步的动作$o,o'$，令$x$引用相应LP所属、周期占位或搬运选择的既有二元变量，统一要求：
+当单片动作须与批次动作或成对搬运动作同步时，令$x$引用相应LP所属、周期占位或搬运选择的既有二元变量。对动作$o,o'$施加以下同步约束：
 \begin{equation}
 \begin{aligned}
 -M(1-x)&\le s_o-s_{o'}\le M(1-x),\\
@@ -320,9 +334,8 @@ s_{o'}\ge e_o+\delta_{oo'}-M(2-b_o-b_{o'}).
 \end{equation}
 式~\eqref{eq:stage-link-cn}使单片动作与其所属批次的对应动作同时开始、同时结束；成对搬运取$x=\gamma_{pa}$、$o=((p,0),a)$及$o'=((p,1),a)$。同步时机械手执行一次共同动作，与其他动作保持互斥，两片晶圆仍分别占用承片位置；未同步时由机械手先后执行。ATR每次只能向AL放入一片晶圆，或从中取出一片。
 
-\noindent\textbf{单源产品--辅助对的入片逻辑：}
-对于单源产品--辅助对，$i_{\rm P},i_{\rm D}$是路线任务索引，分别表示该对中产品与辅助晶圆的路线，下标$\mathrm P,\mathrm D$是晶圆类型标签。
-$\gamma^{\rm early}_p,\gamma^{\rm late}_p,\gamma_{p,\mathrm{in}}$是二元决策变量，分别表示是否选择辅助晶圆先行入锁、将产品放入AL后再取出辅助晶圆、辅助晶圆随产品入锁。动作标签$\mathrm{ALput,ALpick,LLput}$分别表示将产品放入AL、从AL取出及将晶圆放入上装载锁。三种路线择一：
+单源配置还需协调产品对准与辅助晶圆入锁。对于产品--辅助对，以$i_{\rm P},i_{\rm D}$分别表示产品与辅助晶圆的路线任务索引，下标$\mathrm P,\mathrm D$表示晶圆类型。
+$\gamma^{\rm early}_p,\gamma^{\rm late}_p,\gamma_{p,\mathrm{in}}$是二元决策变量，分别表示是否选择辅助晶圆先行入锁、将产品放入AL后再取出辅助晶圆、辅助晶圆随产品入锁。动作标签$\mathrm{ALput,ALpick,LLput}$分别表示将产品放入AL、从AL取出及将晶圆放入上装载锁。三种入片路线择一，并分别满足以下条件：
 \begin{equation}
 \begin{gathered}
 \gamma^{\rm early}_p+\gamma^{\rm late}_p+\gamma_{p,\mathrm{in}}=1,\\
@@ -333,53 +346,55 @@ $\gamma^{\rm early}_p,\gamma^{\rm late}_p,\gamma_{p,\mathrm{in}}$是二元决策
 e_{(i_{\rm D},\mathrm{pick})}\le s_{(i_{\rm P},\mathrm{ALput})},\\
 s_{(i_{\rm D},\mathrm{LLput})}=s_{(i_{\rm P},\mathrm{LLput})},\\
 e_{(i_{\rm D},\mathrm{LLput})}=e_{(i_{\rm P},\mathrm{LLput})},\\
-s_{(i_{\rm P},\mathrm{LLput})}\ge e_{(i_{\rm P},\mathrm{ALpick})}.
-\end{cases}\end{gathered}
+s_{(i_{\rm P},\mathrm{LLput})}\ge e_{(i_{\rm P},\mathrm{ALpick})}
+\end{cases}.
+\end{gathered}
 \label{eq:single-source-accompany-cn}
 \end{equation}
-选择随行入锁时，ATR须在将产品放入AL前从存储区取出辅助晶圆，并持续持有它，直至将两片晶圆同时放入上装载锁。产品在AL对准期间不占用ATR位置，ATR从AL取出产品后才重新持有它。单独供给的辅助晶圆由ATR从存储区直接放入上装载锁。
+选择随行入锁时，ATR在产品进入AL前取出辅助晶圆，并持续持有至两片晶圆共同入锁。产品对准期间仅辅助晶圆占用ATR承片位置，产品从AL取出后才重新占用ATR。单独供给的辅助晶圆则由存储区直接送入上装载锁。
 
 \subsection{两种工艺模式与腔室清洁}
 \label{sec:model-process-cn}
 
-\noindent\textbf{生产模式与连续占位：}
-图~\ref{fig:chain-zh}给出链式加工的常规动作和两种链末卸片次序。末次加工后，前侧含产品时须先取出前侧的晶圆对。前侧为纯辅助对、后侧含产品时，可先将后侧转至可访问位置取出产品，再转回取出辅助片。图~\ref{fig:parallel-zh}给出并行加工的常规次序。
+两种工艺模式的主要区别在于PW对的连续占位及周期边界处的换片方式。图~\ref{fig:chain-zh}给出链式加工的事件顺序。并行加工的事件顺序如图~\ref{fig:parallel-zh}
+所示。
 
-\begin{figure}[!htbp]
+\begin{figure}[pos=!htbp,width=0.485\linewidth]
 \centering
-\includegraphics[width=.55\linewidth]{figures_current/fig_chain_cn_nature.pdf}\\[-1mm]
-{\small (a) 链式加工的常规装卸与旋转}\\[1mm]
-\includegraphics[width=.82\linewidth]{figures_current/terminal_choices.pdf}\\[-1mm]
-{\small (b) 末次加工后前侧为纯辅助对时的两种卸片次序}
-\caption{$2\times2$链式生产及链末产品开始取出的最早时刻}
+\begin{minipage}[t]{0.485\linewidth}
+\centering\vspace{0pt}
+\includegraphics[width=\linewidth]{fig_chain_cn_nature.pdf}
+\caption{$2\times2$链式加工的事件顺序}
 \label{fig:chain-zh}
-\end{figure}
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=.82\linewidth]{figures_current/fig_parallel_cn_nature.pdf}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.485\linewidth}
+\centering\vspace{0pt}
+\includegraphics[width=\linewidth]{fig_parallel_cn_nature.pdf}
 \caption{$4\times1$并行生产的事件顺序}
 \label{fig:parallel-zh}
+\end{minipage}%
 \end{figure}
 
-$A_{pcq},Z_{pcq}$分别标记周期$q$是否为对$p$在腔室$c$中占用的首个和末个周期。对含$2\times2$产品的PW对，$A^\psi_{pcq},Z^\psi_{pcq}$分别标记这两个周期。取边界$X_{pc0}=X_{pc,Q_{\max}+1}=A_{pc,Q_{\max}+1}=0$，并直接代入$A_{pc1}=X_{pc1}$，有
+$A_{pcq},Z_{pcq}$分别表示周期$q$是否为对$p$在腔室$c$中占用的首个和末个周期。对含$2\times2$产品的PW对，
+$A^\psi_{pcq},Z^\psi_{pcq}$分别表示这两个周期。取边界$X_{pc0}=X_{pc,Q_{\max}+1}=A_{pc,Q_{\max}+1}=0$，
+并直接代入$A_{pc1}=X_{pc1}$，有
 \begin{equation}
-\begin{aligned}
-A_{pcq}&\ge X_{pcq}-X_{pc,q-1}, &A_{pcq}&\le X_{pcq},\\
-A_{pcq}&\le1-X_{pc,q-1},\\
-Z_{pcq}&=X_{pcq}-X_{pc,q+1}+A_{pc,q+1},\\
-\sum_{c,q}X_{pcq}&=v_p+F_p^{\psi}, &\sum_{c,q}A_{pcq}&=v_p,\\
-A^{\psi}_{pcq}&=X_{pcq}-Z_{pcq}, &Z^{\psi}_{pcq}&=X_{pcq}-A_{pcq},\\
-\sum_pA^{\psi}_{pcq}&\le1, &\sum_pZ^{\psi}_{pcq}&\le1.
-\end{aligned}
+\begin{gathered}
+A_{pcq}\ge X_{pcq}-X_{pc,q-1},\qquad A_{pcq}\le X_{pcq},\\
+A_{pcq}\le1-X_{pc,q-1},\\
+Z_{pcq}=X_{pcq}-X_{pc,q+1}+A_{pc,q+1},\\
+\sum_{c,q}X_{pcq}=v_p+F_p^{\psi},\qquad\sum_{c,q}A_{pcq}=v_p,\\
+A^{\psi}_{pcq}=X_{pcq}-Z_{pcq},\qquad Z^{\psi}_{pcq}=X_{pcq}-A_{pcq},\\
+\sum_pA^{\psi}_{pcq}\le1,\qquad\sum_pZ^{\psi}_{pcq}\le1.
+\end{gathered}
 \label{eq:cycle-exposures-cn}
 \end{equation}
 式~\eqref{eq:cycle-exposures-cn}使每个启用PW对只进入腔室一次，并连续参加一个或两个周期。前三条不等式给出$A_{pcq}=X_{pcq}(1-X_{pc,q-1})$，结合末
 次参加标记可得$\sum_{c,q}Z_{pcq}=\sum_{c,q}A_{pcq}=v_p$。含产品的$4\times1$对参加一次工艺加工，含产品的$2\times2$对在同腔连续参加两次工艺加工，纯辅助补
 位对与清洁对均只参加一个周期。
 
-\noindent\textbf{加工时长与周期先后关系：}
-一个加工周期只有在前一周期结束后才能开始，持续时间由所选加工类型确定，周期结束时刻为$S_{cq}+\sum_m d_mK_{cqm}$，因此，有
+在确定连续占位关系后，同一腔室的加工周期按编号依次执行，持续时间由所选加工类型确定。周期结束时刻为$S_{cq}+\sum_m d_mK_{cqm}$，相邻周期须满足以下时序约束：
 \begin{equation}
 \begin{aligned}
 S_{cq}&\ge0,\\
@@ -389,10 +404,9 @@ S_{cq}&\ge S_{c,q-1}+\sum_m d_mK_{c,q-1,m}\\
 \end{aligned}
 \label{eq:cycle-time-cn}
 \end{equation}
-该约束固定各类加工周期的持续时间，等待仅发生在动作之间；装卸与旋转的持续时间由相应事件单独计入。
+装卸与旋转所需的时间通过相应动作另行计入。
 
-\noindent\textbf{前后侧占位与旋转装卸：}
-机械手只能访问腔室前侧，故新放入的PW对位于前侧，保留自上一周期的PW对经旋转转至后侧。$\kappa_{cq},\upsilon_{cq}$是二元辅助变量，分别表示周期$q$是否保
+为保证上述周期安排可通过实际装卸动作实现，还需约束PW对的前后侧占位。机械手只能访问腔室前侧，故新放入的PW对位于前侧，保留自上一周期的PW对经旋转转至后侧。$\kappa_{cq},\upsilon_{cq}$是二元辅助变量，分别表示周期$q$是否保
 留来自$q-1$的一个PW对、周期$q$结束后是否两个PW对全部退出。根据相邻周期的占位关系，有
 \begin{equation}
 \begin{aligned}
@@ -405,38 +419,36 @@ f_{pcq}&\ge F_p+K_{cq\psi}+X_{pcq}-2-\kappa_{cq}.
 \label{eq:cycle-side-cn}
 \end{equation}
 动作$(p,\mathrm{load})$与$(p,\mathrm{unload})$分别是PW对$p$的放入与取出；$(c,q,\mathrm{rot-})$与$(c,q,\mathrm{rot+})$分别是该周期前、后的半周旋转，
-由$U_{cq}$与$\upsilon_{cq}$启用，各持续$r_c$，放入晶圆对与旋转腔室的先后关系为
+由$U_{cq}$与$\upsilon_{cq}$启用，各持续$r_c$。晶圆对装入与腔室旋转的先后关系为：
 \begin{equation}
 \begin{aligned}
-X_{pcq}=1\ \Rightarrow\quad
-&S_{cq}\ge e_{(p,\mathrm{load})},\\
-&s_{(p,\mathrm{unload})}\ge S_{cq}+\sum_m d_mK_{cqm};\\
-A_{pcq}=1,\ f_{pcq}=0\ \Rightarrow\quad
-&e_{(p,\mathrm{load})}\le s_{(c,q,\mathrm{rot-})};\\
-A_{pcq}=1,\ f_{pcq}=1\ \Rightarrow\quad
-&s_{(p,\mathrm{load})}\ge e_{(c,q,\mathrm{rot-})},\\
-&S_{cq}=e_{(p,\mathrm{load})};\\
-\kappa_{cq}=1\ \Rightarrow\quad
-&s_{(c,q,\mathrm{rot-})}\ge S_{c,q-1}\\
-&\qquad+\sum_m d_mK_{c,q-1,m}.
+&X_{pcq}=1\ \Rightarrow\\
+&\quad S_{cq}\ge e_{(p,\mathrm{load})},\\
+&\quad s_{(p,\mathrm{unload})}\ge S_{cq}+\sum_m d_mK_{cqm};\\
+&A_{pcq}=1,\ f_{pcq}=0\ \Rightarrow\\
+&\quad e_{(p,\mathrm{load})}\le s_{(c,q,\mathrm{rot-})};\\
+&A_{pcq}=1,\ f_{pcq}=1\ \Rightarrow\\
+&\quad s_{(p,\mathrm{load})}\ge e_{(c,q,\mathrm{rot-})},\quad S_{cq}=e_{(p,\mathrm{load})};\\
+&\kappa_{cq}=1\ \Rightarrow\\
+&\quad s_{(c,q,\mathrm{rot-})}\ge S_{c,q-1}+\sum_m d_mK_{c,q-1,m}.
 \end{aligned}
 \label{eq:cycle-load-cn}
 \end{equation}
-在两对均退出的周期，令$F,B'$分别为加工结束时的前、后侧PW对，$u_F,u_{B'}$为对应卸片动作，$R$为两次卸片之间的半周旋转。令$b_{cq}$表示先旋转卸产品，其资格约束为$b_{cq}\le\upsilon_{cq}$，且对所有$p$有$b_{cq}\le2-f_{pcq}-F_p$和$b_{cq}\le1-X_{pcq}+f_{pcq}+F_p$，仅当前侧为纯辅助对且后侧含产品时允许取1。此时启用时长为$r_c$的额外满腔半周旋转$R_0$。记$P$为本周期加工，$a\prec b$表示$e_a\le s_b$。两个末端分支及链内换片条件为
+在两对均退出的周期，令$F,B'$分别为加工结束时的前、后侧PW对，$u_F,u_{B'}$为对应卸片动作，$R$为两次卸片之间的半周旋转。令$b_{cq}$表示先旋转卸产品，其资格约束为$b_{cq}\le\upsilon_{cq}$，且对所有$p$有$b_{cq}\le2-f_{pcq}-F_p$和$b_{cq}\le1-X_{pcq}+f_{pcq}+F_p$，仅当前侧为纯辅助对且后侧含产品时允许取1。此时启用时长为$r_c$的额外满腔半周旋转$R_0$。记$P$为本周期加工，$a\prec b$表示$e_a\le s_b$。两个末端分支与链内换片的先后条件如下：
 \begin{equation}
 \begin{aligned}
-\upsilon_{cq}=1,\ b_{cq}=0:\quad
-   &P\prec u_F\prec R\prec u_{B'},\\
-\upsilon_{cq}=1,\ b_{cq}=1:\quad
-   &P\prec R_0\prec u_{B'}\prec R\prec u_F,\\
-Z_{pcq}=1,\ f_{pcq}=0,\ \upsilon_{cq}=0:\quad
-   & (c,q+1,\mathrm{rot-})\prec(p,\mathrm{unload}).
+&\upsilon_{cq}=1,\ b_{cq}=0:\\
+&\quad P\prec u_F\prec R\prec u_{B'};\\
+&\upsilon_{cq}=1,\ b_{cq}=1:\\
+&\quad P\prec R_0\prec u_{B'}\prec R\prec u_F;\\
+&Z_{pcq}=1,\ f_{pcq}=0,\ \upsilon_{cq}=0:\\
+&\quad (c,q+1,\mathrm{rot-})\prec(p,\mathrm{unload}).
 \end{aligned}
 \label{eq:cycle-unload-cn}
 \end{equation}
 每次旋转均交换前后两侧，并在整个旋转区间占用腔室。第二个分支缩短后侧产品等待时，仍须将辅助片转回可访问侧并取出，腔室方可接收新片。
 
-对$q>1$引入边界时刻$0\le V_{cq}\le B$，使在放入本周期的任一新晶圆对前，已取出上一周期所有应离腔的晶圆对：
+对$q>1$引入边界时刻$0\le V_{cq}\le B$，保证上一周期所有应离腔晶圆对取出后，方可装入本周期的新晶圆对：
 \begin{equation}
 \begin{aligned}
 V_{cq}&\ge e_{(p,\mathrm{unload})}-M(1-Z_{pc,q-1}),\\
@@ -444,34 +456,31 @@ s_{(p,\mathrm{load})}&\ge V_{cq}-M(1-A_{pcq})\qquad(\forall p).
 \end{aligned}
 \label{eq:cycle-exchange-cn}
 \end{equation}
-取$V_{cq}$为从腔内取出上一周期最后一个退出对的完成时刻即可满足上述约束；反之，消去$V_{cq}$即得到各退出对先取出、各新晶圆对后放入的两两先后关系。每个周期边界只需按候选PW对数线性增加约束。
+边界时刻$V_{cq}$将全部退出动作与全部新装入动作分隔，其作用等价于逐对建立先卸后装关系，而每个周期边界的约束数仅随候选PW对数线性增长。
 
-\noindent\textbf{腔室污染度与清洁动作链：}
-以自上次清洁以来完成的生产周期数表征腔室污染度。对启用周期$q$，$n_{cq}$表示腔室$c$在该周期结束后的污染度：每完成一个生产周期增加1，完成清洁后归零，初始污染度为零。$H$为污染度阈值；达到阈值后须执行清洁，未达到阈值时可在合法工艺边界提前清洁。初始清洁与连续清洁均不允许。
-取候选尾部$U_{c,Q_{\max}+1}=0$，有：
+生产周期的连续执行还受到清洁要求的限制，以自上次清洁以来完成的生产周期数表征腔室污染度。对启用周期$q$，$n_{cq}$表示腔室$c$在该周期结束后的污染度：每完成一个生产周期增加1，完成清洁后归零，初始污染度为零。$H$为污染度阈值。达到阈值后须执行清洁，未达到阈值时可在合法工艺边界提前清洁。初始清洁与连续清洁均不允许。
+取候选尾部$U_{c,Q_{\max}+1}=0$，污染度递推与清洁条件写为：
 \begin{equation}
 \begin{aligned}
-0\le n_{cq}&\le H U_{cq},\qquad n_{c0}=0,\\
-K_{cq,\mathrm{cl}}=1&\Rightarrow n_{cq}=0,\\
-U_{cq}=1,\ K_{cq,\mathrm{cl}}=0
-&\Rightarrow n_{cq}=n_{c,q-1}+1,\quad n_{c,q-1}\le H-1,\\
-K_{cq,\mathrm{cl}}=1&\Rightarrow 1\le n_{c,q-1}\le H,\\
-n_{cq}&\le H-1+H U_{c,q+1}.
+&0\le n_{cq}\le H U_{cq},\qquad n_{c0}=0,\\
+&K_{cq,\mathrm{cl}}=1\Rightarrow n_{cq}=0,\\
+&U_{cq}=1,\ K_{cq,\mathrm{cl}}=0\\
+&\quad\Rightarrow n_{cq}=n_{c,q-1}+1,\quad n_{c,q-1}\le H-1,\\
+&K_{cq,\mathrm{cl}}=1\Rightarrow 1\le n_{c,q-1}\le H,\\
+&n_{cq}\le H-1+H U_{c,q+1}.
 \end{aligned}
 \label{eq:clean-counter-cn}
 \end{equation}
-式~\eqref{eq:clean-counter-cn}在达到阈值时强制清洁，包括最后一个生产段；初始计数为零、清洁前计数至少为1及清洁后归零共同禁止初始清洁和连续清洁。同一链式产品对须连续参加两个生产周期，期间不能插入清洁。
+式~\eqref{eq:clean-counter-cn}也适用于最后一个生产段，达到阈值后须在设备释放前完成清洁。同一链式产品对的两个连续生产周期之间不能插入清洁。
 
 每次清洁开始前，VTR须从腔内取出上一周期的全部晶圆，再将两对辅助晶圆分别放入两侧工位。清洁结束后，VTR依次取出两对辅助晶圆，再为下一周期放入晶圆。两对晶圆的取出与放入遵循与工艺加工相同的旋转规则，搬运时刻受VTR和辅助晶圆可用性的共同限制。
 
-\FloatBarrier
 \subsection{辅助晶圆复用与机械手、模块资源}
 \label{sec:model-resource-cn}
 
-实体资源可用性通过辅助晶圆身份指派、机械手承片位置与模块槽位分配、占用互斥及驻留上限约束共同保证。
+实体资源可用性通过辅助晶圆身份占用、机械手承片位置与模块槽位分配、占用互斥及驻留上限约束共同保证。
 
-\noindent\textbf{辅助晶圆与循环复用：}
-两腔共享辅助晶圆库存，一片辅助晶圆在归还之前不能再次借出。因此，每项有效借用需求应选定一片实体晶圆，同一PW对的两个位置应使用不同晶圆，有
+首先，两腔共享的辅助晶圆须按实体身份安排复用，一片晶圆在归还前不能再次借出。每项借用需求均须分配一片实体晶圆，且同一PW对的两个位置使用不同晶圆，因此有
 \begin{equation}
 \sum_{\tau\in\mathcal D}g_{pr\tau}=d_{pr},\qquad
 \sum_{r=0}^{1}g_{pr\tau}\le1.
@@ -479,23 +488,19 @@ n_{cq}&\le H-1+H U_{c,q+1}.
 \end{equation}
 对位置$(p,r)$的辅助片借用区间$o$，取$b_o=d_{pr}$、$\Gamma_o=\mathcal D$，并令$h_{o\tau}=g_{pr\tau}$。从存储区开始取出辅助晶圆，直至将其放回存储区，该晶圆始终处于借用状态。同一晶圆的历次借用区间不得重叠。
 
-\noindent\textbf{机械手与模块容量：}
-ATR、VTR、AL及每个旋转腔同一时刻各自只执行一个动作。机械手持有晶圆的位置、装载锁槽位和辅助晶圆则按物理单元分别分配。
-
-资源分配以单个占用区间为单位：一次单片承片位置占用、一次辅助晶圆借用或一次执行机构互斥占用均选择一个允许单元。对$\mathcal O^{\rm occ}$中的占用区间，
-$\Gamma_o$是允许物理单元的集合，按晶圆类型及各物理单元允许执行的动作确定；若所选晶圆类型不同，则启用该类型对应的资源选择约束。占用分配满足：
+同样，机械手与模块的容量通过物理单元分配及占用区间表示。ATR、VTR、AL及每个旋转腔同一时刻各自只执行一个动作，机械手承片位置、装载锁槽位和辅助晶圆则按独立单元分配。每次承片、辅助片借用或执行机构占用均选择一个允许单元。对$\mathcal O^{\rm occ}$中的占用区间，
+$\Gamma_o$是允许物理单元的集合，按晶圆类型及各物理单元允许执行的动作确定；若所选晶圆类型不同，则启用该类型对应的资源选择约束。占用区间须满足以下分配约束：
 \begin{equation}
 \sum_{u\in\Gamma_o}h_{ou}=b_o,\qquad 0\le s_o,e_o\le B.
 \label{eq:slot-select-cn}
 \end{equation}
-每个启用的占用区间恰好分配到一个允许单元。当$\Gamma_o$仅含一个单元时，$h_{ou}=b_o$。需要复位的单元须在时域上界$B$内完成复位。
+当$\Gamma_o$仅含一个单元时，$h_{ou}=b_o$。需要复位的单元须在时域上界$B$内完成复位。
 
 上、下装载锁各有两个独立压力槽位，每个槽位可独立抽气、放气和复位。自机械手开始放入晶圆起，该槽位持续占用，直至晶圆取出且槽位复位完成。一个槽位复位时，另一槽位及已离开的机械手可以继续作业。
 
 VTR的两个脏片位置为$D_1,D_2$，两个洁净位置为$C_1,C_2$。未完成工艺加工的产品只能使用脏片位置，$\Gamma_o=\{D_1,D_2\}$；已完成全部工艺加工的产品只能使用洁净位置，$\Gamma_o=\{C_1,C_2\}$。取出或归还辅助晶圆时，四个位置都可以使用，$\Gamma_o=\{D_1,D_2,C_1,C_2\}$。从机械手开始取出晶圆到完成放入，晶圆始终占用同一位置。每个位置同时只允许一片晶圆占用，同一位置上相邻持有区间的换位间隔取零。
 
-\noindent\textbf{资源互斥与地点相关换位：}
-共享资源的先后关系分为给定技术次序和待定服务次序。路线先后弧按工艺执行，其余冲突动作通过资源次序变量协调。
+物理单元分配后，共享资源还须满足占用互斥及地点相关的换位间隔。路线先后弧规定工艺次序，其余冲突动作由资源次序变量协调。
 
 对同一PW对$p$的两个单片动作$o=((p,0),a)$和$o'=((p,1),a)$，若动作类型$a$可同步、两片均启用且执行机构和地点相同，则定义$\eta_{oo'}=\gamma_{pa}$。其余动作对及所有承片区间取$\eta_{oo'}=0$。选择同步时，两动作的起止时刻相同，下列互斥约束对这一对动作放松。
 \begin{equation}
@@ -506,11 +511,10 @@ B_{oo'u}&=(1-h_{ou})+(1-h_{o'u})+\eta_{oo'}.
 \end{aligned}
 \label{eq:resource-order-cn}
 \end{equation}
-式~\eqref{eq:resource-order-cn}保证选用同一物理单元的占用区间不重叠；选用不同单元时，该对互斥条件不限制其并行。该约束分别用于机械手
-动作、承片位置、模块槽位、腔室执行机构和实体辅助晶圆。
+式~\eqref{eq:resource-order-cn}统一约束机械手动作、承片位置、模块槽位、腔室执行机构和实体辅助晶圆的占用：使用同一单元的非同步区间不得重叠，使用不同单元则允许并行。
 
 换位时间按地点对给定。对于腔室由$z_{pc}$决定的动作，按候选腔室组合启用相应移动时间间隔，而不预先固定其地点。$p',c'$分别是另一PW对及
-其腔室的索引；$\delta^{\rm VTR}_{cc'}$是非负实数常量，表示VTR从腔室$c$移至$c'$的时长。例如，两动作分别服务于对$p,p'$且均启用时，有：
+其腔室的索引；$\delta^{\rm VTR}_{cc'}$是非负实数常量，表示VTR从腔室$c$移至$c'$的时长。例如，两动作分别服务于对$p,p'$且均启用时，有
 \begin{equation}
 \begin{aligned}
 z_{pc}=z_{p'c'}=1,\ y^{\rm VTR}_{oo'}=1
@@ -521,10 +525,8 @@ z_{pc}=z_{p'c'}=1,\ y^{\rm VTR}_{oo'}=1
 动作地点已知时，直接采用两地之间的移动时间。产品的供片与回片端口均由$\sum_jx_{j\ell pr}$确定，移动间隔同样按地点组合条
 件启用，每片产品放回其供片端口上的晶圆盒。
 
-\noindent\textbf{驻留限制与死锁预防：}
-对启用的晶圆路线任务，$\operatorname{in}(i,\rho)$和$\operatorname{out}(i,\rho)$分别表示将晶圆$i$放入模块$\rho$、从该模块取出的动
-作索引。对于AL和装载锁，直接限制这两个端点之间的时长；对于工艺腔，先扣除该晶圆所在PW对实际参加的必要工艺加工时长，再限制剩余的非加工
-驻留时间。扣除的时长只包括该PW对实际参加的工艺加工或清洁。晶圆在腔内等待、腔室旋转及机械手搬运其他晶圆的时间均计入非加工驻留。对启用路线$i=(p,r)$，有：
+除容量与次序外，晶圆在各模块中的驻留时间还须满足给定上限。对启用的晶圆路线任务，$\operatorname{in}(i,\rho)$和$\operatorname{out}(i,\rho)$分别表示将晶圆$i$放入模块$\rho$、从该模块取出的动
+作索引。AL与装载锁直接限制两端点之间的时长；工艺腔则扣除所在PW对实际参加的工艺加工或清洁时长，限制剩余的非加工驻留。腔内等待、腔室旋转及机械手服务其他晶圆所占的时间均计入非加工驻留。对启用路线$i=(p,r)$，驻留时间须满足以下约束：
 \begin{equation}
 \begin{aligned}
 0\le\;&s_{\operatorname{out}(i,\rho)}-e_{\operatorname{in}(i,\rho)}
@@ -539,23 +541,21 @@ z_{pc}=z_{p'c'}=1,\ y^{\rm VTR}_{oo'}=1
 \end{equation}
 式~\eqref{eq:residence-cn}中的第二组约束用于路线实际访问的工艺腔。占用结束时刻连同复位尾部均不超过$B$。
 
-动作先后关系和共享资源的使用次序共同排除循环等待。对任一候选排程，
-以已激活操作为节点，以操作先后关系及求解器确定的共享资源次序为有向弧；若机械手、装载锁、旋转腔或辅助晶圆之间出现循环等待，则
-该操作--资源图中必然出现有向环。对于实际资源占用操作，沿环累加相应时间约束会产生正的持续时间或切换时间增量，从而要求某一操作的开始时
-刻严格晚于自身，违反时间可行性。因此，在给定设备参数下，满足上述时间约束的排程排除了已建模操作与资源之间的循环等待。
+动作先后关系与共享资源次序还共同排除已建模资源之间的循环等待。以启用操作为节点、动作先后关系及资源次序为有向弧；若存在循环等待，则图中形成有向环。沿环累加时间约束将产生正的持续时间或切换时间增量，与时间可行性矛盾。因此，在给定设备参数下，可行排程中不存在上述操作与资源之间的循环等待。
 
-\subsection{总加工时间、产品腔内驻留与腔室污染度}
+\subsection{总加工时间与工艺目标}
 \label{sec:model-objective-cn}
 
-同一排程$\xi$决定末片产品回片时刻、产品腔内非加工驻留及腔室污染度随生产与清洁的变化。记$\mathcal F$为满足物理约束和指标定义的可行域。以总加工时间为第一目标$f_A$，以平均驻留、片间极差惩罚及腔室污染度项的加权和为第二目标$f_B$，得到双目标调度模型
+记$\mathcal F$为满足物理约束和指标定义的可行域，$\xi$为其中的一份排程。
+依据生产效率优先的要求，以总加工时间为第一目标$f_A$，以平均非加工驻留、同配方驻留极差惩罚和提前清洁代价之和为第二目标$f_B$，建立字典序优化模型：
 \begin{equation}
-\min_{\xi\in\mathcal F}\ \bigl(f_A(\xi),\,f_B(\xi)\bigr).
+\underset{\xi\in\mathcal F}{\operatorname{lex\,min}}\ \bigl(f_A(\xi),\,f_B(\xi)\bigr).
 \label{eq:biobjective-cn}
 \end{equation}
-先放入腔内的一对晶圆需要等待另一对放入和腔室旋转，两项目标因此可能存在权衡。若一个可行排程的两项目标均不大于另一排程，且至少一项更小，前者支配后者。可行域中所有未受支配的目标向量构成Pareto前沿。连续的动作时刻允许同一离散排程产生多个非支配目标。采用线性目标时，前沿可含线段\citep{soylu2016biobjective}。
+令$C^\star=\min_{\xi\in\mathcal F}f_A(\xi)$。该模型首先最小化$f_A$，再在全部满足$f_A(\xi)=C^\star$的排程中最小化$f_B$。
 
-\paragraph{缩短总加工时间}
-对每片产品晶圆，ATR将其放回原LP上的晶圆盒，放入动作结束时即完成回片。总加工时间指从批次开始到全部产品晶圆完成回片的时间。以批次开始为时间零点，$N$片产品中最晚的回片时刻即为总加工时间。令$o=((p,r),\mathrm{return})$为位置$(p,r)$上晶圆的最终放入动作，$\beta_{pr}=1$表示该位置分配给产品。总加工时间目标及其线性约束为
+以批次开始为时间零点，总加工时间定义为末片产品返回原LP晶圆盒的完成时刻，反映了设备的加工工期，因此也可以说工期优先。
+令$o=((p,r),\mathrm{return})$为位置$(p,r)$上晶圆的最终放入动作，$\beta_{pr}=1$表示该位置分配给产品，则
 \begin{equation}
 \begin{aligned}
 f_A(\xi)&=C_{\max},\\
@@ -563,20 +563,27 @@ C_{\max}&\ge e_o-M(1-\beta_{pr})\qquad (p,r).
 \end{aligned}
 \label{eq:primary-objective-cn}
 \end{equation}
-设备释放时刻指全部作业、辅助片归还及装载锁复位均已完成的时刻。生产段之间的清洁可能推迟后续产品回片。末端清洁也遵守设备时序，若清洁装卸占用的VTR与其他腔室的产品回片冲突，同样可能影响总加工时间。按总加工时间计算的产品产出率为$\mathrm{WPH}=3600N/C_{\max}$，单位为片/小时。
+末片回片后，辅助片归还、末端清洁及装载锁复位可能继续进行，全部动作完成才对应设备释放。
+清洁装卸若与另一腔室的产品回片竞争VTR，也可能推迟$C_{\max}$。
+按末片回片时间计算的批次平均产出率为$\mathrm{WPH}=3600N/C_{\max}$，单位为片/小时。
 
-\paragraph{非加工驻留、加工节奏稳定与腔室污染度}
-定义$r_i$为位置$i=(p,r)$上的产品晶圆的非加工驻留时间，数值上等于从PW对装腔结束到卸腔开始的时长，再减去该对实际参加的必要工艺时长，旋转、其他晶圆的装卸及资源等待均计入$r_i$。辅助片位置取$r_i=0$。按同一配方和工序将产品分组为$\mathcal I_g$；本文的两组分别执行一次$4\times1$或连续两次$2\times2$处理，跨腔室、跨来源LP合并统计。
+在工期优先的条件下，第二目标评价驻留与清洁安排。位置$i=(p,r)$上产品晶圆的非加工驻留$r_i$，
+等于该PW对装腔结束至卸腔开始的时长减去必要工艺时长，包含旋转、其他晶圆装卸及资源等待；辅助片位置取$r_i=0$。
+平均驻留$\bar r$按产品片数计权，用于评价产品在规定加工时间之外继续停留于腔内的程度。
+此外，以同配方产品非加工驻留的一致性表征加工节奏稳定性，采用各配方驻留极差的最大值$D_{\rm res}$评价，
+以避免局部较大的驻留差异被批次平均值掩盖。按配方和工序将产品分组为$\mathcal I_g$，
+模型对各组设置非负界$\ell_g,h_g$，在位置$i$分配该组产品时施加$\ell_g\le r_i\le h_g$，并令$D_{\rm res}\ge h_g-\ell_g$。
+平均非加工驻留和同配方最大驻留极差分别定义为：
 \begin{equation}
 \bar r=\frac{1}{N}\sum_i r_i,\qquad
 D_{\rm res}=\max_{g:\,|\mathcal I_g|>0}
 \left(\max_{i\in\mathcal I_g}r_i-\min_{i\in\mathcal I_g}r_i\right).
 \label{eq:secondary-residence-cn}
 \end{equation}
-模型仅对批次中实际使用的配方设置非负驻留界$\ell_g,h_g$。当位置$i$分配配方$g$的产品时，施加$\ell_g\le r_i\le h_g$，并令$D_{\rm res}\ge h_g-\ell_g$；最小化平方惩罚即得到各组实际极差的最大值。产品的必要加工时长分别为$d_\zeta$和$2d_\psi$，驻留等式由式~\eqref{eq:residence-cn}及其配方指派启用。
-平均驻留$\bar r$按产品片数计权，反映产品在规定加工时长之外继续停留在腔内热环境中的时间。缩短这段时间是控制额外热暴露的工艺要求。对同配方产品，装卸与搬运节奏不同会造成非加工驻留差异。本文以同配方产品非加工驻留的一致性体现加工节奏稳定性，并用各配方驻留极差的最大值$D_{\rm res}$进行度量：该值越小，同配方产品的等待差异越小，加工节奏越稳定。取各组极差的最大值可避免某一配方下较大的驻留波动被批次平均值掩盖，单片组的极差为零。因此，$\bar r$用于缩短非加工驻留，$D_{\rm res}$的平方惩罚用于促进加工节奏稳定。
 
-为评价腔室污染度与清洁安排的关系，以$u_{cq}$表示实际清洁时污染度距阈值$H$的差额，未执行清洁时取零。沿用污染度变量$n_{c,q-1}$及初始值$n_{c0}=0$，有
+清洁是因为PECVD腔壁在连续沉积中累积残膜，需要控制由此产生的颗粒污染风险\citep{lee2025wall}，
+但提前清洁会影响设备的加工节奏。模型以生产周期数$n_{cq}$表征污染累积，并通过阈值$H$限制其允许范围。
+在此基础上，用提前清洁时尚未利用的生产周期数评价清洁安排。令$u_{cq}$为执行清洁时的阈值差额，未清洁时取零，则
 \begin{equation}
 \begin{aligned}
 K_{cq,\mathrm{cl}}=1 &\ \Rightarrow\ u_{cq}=H-n_{c,q-1},\\
@@ -585,63 +592,93 @@ E=\sum_{c,q}u_{cq}.
 \end{aligned}
 \label{eq:secondary-clean-cn}
 \end{equation}
-污染度阈值差额等于实际清洁前尚未使用的生产周期数，$E$为各次清洁的差额之和。达到污染度阈值时清洁，其差额为零；批末未执行清洁的生产段不计入$E$。取时间尺度$\delta>0$，以$\gamma E$构成腔室污染度项，工艺目标为
+$E$累计实际清洁时未利用的生产周期数，批次末未执行清洁的生产段不计入其中。
+因此，$H$约束污染累积状态，最小化$E$则鼓励在满足工期和驻留要求的条件下充分利用允许的生产周期。
+综合上述指标，第二目标为：
 \begin{equation}
 f_B(\xi)=\bar r(\xi)+\frac{D_{\rm res}(\xi)^2}{2\delta}+\gamma E(\xi).
 \label{eq:secondary-objective-cn}
 \end{equation}
-三项均以等效秒计，其和为工艺目标$f_B$。取$\delta=d_o^{\rm VTR}=1$~s作为操作时间尺度，从10降至9~s和从1降至0~s的极差改善分别节省9.5和0.5个等效秒。平方项因而优先压低最大的片间驻留差异，以促进加工节奏稳定，同时允许为均衡等待而延长部分短驻留。PECVD腔壁会随连续沉积累积残膜，带来颗粒污染风险\citep{lee2025wall}。模型以生产周期累计表征污染度，并以阈值$H$限制其上限。提前清洁可降低污染度，但也占用腔室和辅助片；在满足阈值的安排中，$\gamma=1$~s/周期使污染度阈值差额每增加1，目标增加一个等效秒。因此，$H$控制允许的污染度，$\gamma E$评价提前清洁产生的阈值差额，实际清洁耗时$d_{\rm cl}$另计入设备时序。
+平方项增强对较大驻留差异的惩罚，并允许平均驻留、驻留一致性与提前清洁代价在第二目标内进行权衡。
+取一次VTR取放动作的时长$\delta=d_o^{\rm VTR}=1$~s为时间尺度，取$\gamma=1$~s/周期，
+使每个未利用生产周期对应1~s的等效惩罚，故$f_B$以等效秒计。
 
-总加工时间目标和物理约束构成MILP。直接最小化含极差平方项的目标得到凸混合整数二次规划；实现中以$q\ge0$、$D_{\rm res}^2\le2\delta q$改写为凸混合整数二次约束规划。保留同步选择的第二阶段仍有二元变量。
+总加工时间目标与物理约束构成MILP。第二阶段含凸二次目标；实现时引入$t_{\rm res}\ge0$，
+以$D_{\rm res}^2\le2\delta t_{\rm res}$约束平方项，并最小化$\bar r+t_{\rm res}+\gamma E$，
+得到等价的凸混合整数二次约束规划。
 
-\section{基于强化学习选割的两阶段求解算法}
+\FloatBarrier
+\section{基于强化学习选割的字典序两阶段求解}
 \label{sec:algorithm-cn}
 
-本文提出基于强化学习选割的两阶段双源混流组合设备求解算法，记为RL-DMCT（reinforcement learning for dual-source mixed-flow cluster tool scheduling）。算法以PW对编码连接批次任务与模型变量，通过结构化构造和SPBS分层改进获得初始可行排程；第一阶段由SCIP在完整可行域中优化总加工时间，并调用本文的变量角色感知选割模块RL-DMCT-S。该模块以文献中的HEM算法为基础，在分层数量选择和有序子集生成中引入变量角色表示，并结合角色覆盖与候选代表性重排确定所选割\citep{achterberg2009scip,bestuzheva2023scip,wang2023hem}。当全局总加工时间间隙达到切换阈值时，第二阶段保留所得时间上界与主要离散决策，优化两片晶圆是否同步取出或放入以及各动作的起止时刻以降低工艺目标。最终依据任务内编号映射，将模型赋值解码为具体晶圆排程。算法以Pjob、LP库存、实际编号映射及设备参数为输入，输出晶圆排程及其两个目标值。
+针对PW配对、腔室周期和共享资源次序形成的组合搜索空间，本文提出基于强化学习的双源混流组合设备调度算法
+（reinforcement learning for dual-source mixed-flow cluster tool scheduling，RL-DMCT）。算法
+以批次任务、LP库存、实际编号映射和设备参数为输入，先构造并改进初始可行排程，再按字典序求解两个目标。第一阶段在SCIP中调用基于HEM扩展的RL-DMCT-S选割模块以缩短工期。
+切换到第二阶段后，算法在第一阶段所得工期上界内逐步开放离散决策，最小化工艺代价，最终将模型赋值解码为晶圆排程并核验两项目标\citep{achterberg2009scip,bestuzheva2023scip,wang2023hem}，
+总体流程见算法~\ref{alg:rldmct-cn}。
+
+算法~\ref{alg:rldmct-cn}中，$\mathfrak d$包括任务、库存、晶圆编号映射、设备参数及实例卸片协议，$\mathcal F_{\rm run}\subseteq\mathcal F$为该实例允许的可行域，$\vartheta$为训练后固定的选割策略参数。$\mathfrak C_A$指定第一阶段的搜索范围，$\mathcal K\subseteq\{1,2,3\}$指定第二阶段依次启用的范围。时间配置$\mathcal T=(T_0,T_A,T_B,T_{\max},\{T_{B,r}\}_{r\in\mathcal K})$分别给出SPBS改进预算、含准备时间的第一阶段时限、第二阶段总时限、算法总预算及第二阶段各搜索范围的时间上限；$T_A$和$T_{\max}$均从初始化开始计时。停滞配置$\mathcal N=(P_A,P_B,\Delta_A,\Delta_B)$给出连续无改善的节点数和时间上限，未启用的限制记为$+\infty$。各实验的预算与搜索范围见第~\ref{sec:experiments-cn}节。
+
+\begin{algorithm}[!t]
+\caption{RL-DMCT的分阶段字典序求解}
+\label{alg:rldmct-cn}
+\small
+\begin{algorithmic}[1]
+\Require $\mathfrak d,\vartheta,\bar g_A,\bar g_B,\varepsilon_C,\mathfrak C_A,\mathcal K,\mathcal T,\mathcal N$
+\Ensure 经核验的晶圆排程$\mathcal S^\star$及实际目标值$f_A,f_B$
+\State $(\xi,\mathcal F_{\rm run})\gets$ \Call{Initialize}{$\mathfrak d$}
+\State $\mathcal W\gets\{\xi\}$
+\For{$t=1,\ldots,5$}
+  \State $(\xi,\mathcal V)\gets$ \Call{SPBS}{$\xi,t,T_0/5,T_A,\mathcal F_{\rm run}$}
+  \State $\mathcal W\gets\mathcal W\cup\mathcal V$
+\EndFor
+\State $\mathcal V\gets$ \Call{SearchA}{$\xi,\mathcal F_{\rm run},\vartheta,\mathfrak C_A,\bar g_A,\mathcal T,\mathcal N$}
+\State $\mathcal W\gets\mathcal W\cup\mathcal V$
+\State $\widehat\xi\gets\arg\min_{\eta\in\mathcal W}f_A(\eta)$; $\widehat C\gets f_A(\widehat\xi)$
+\State $\mathcal F_C\gets\{\eta\in\mathcal F_{\rm run}:C_{\max}(\eta)\le\widehat C+\varepsilon_C\}$; $\xi\gets\widehat\xi$
+\State \Call{ResetStagnation}{}
+\For{$r\in\mathcal K$ in ascending order}
+  \State $(\xi,\mathcal V,L_{B,r},\omega_r)\gets$ \Call{SearchB}{$r,\mathcal F_C,\widehat\xi,\xi,\bar g_B,\mathcal T,\mathcal N$}
+  \State $\mathcal W\gets\mathcal W\cup\mathcal V$
+  \If{$\omega_r\in\{\mathrm{stall},\mathrm{total}\}\;\lor$
+    \newline\hspace*{\algorithmicindent}$(r=3\;\land\;\operatorname{Gap}(f_B(\xi),L_{B,r})\le\bar g_B)$}
+    \State \textbf{break}
+  \EndIf
+\EndFor
+\State $C_{\min}\gets\min_{\eta\in\mathcal W}f_A(\eta)$
+\State $\xi^\star\gets\arg\min_{\substack{\eta\in\mathcal W\\f_A(\eta)\le C_{\min}+\varepsilon_C}}f_B(\eta)$
+\State $\mathcal S^\star\gets\mathsf{Dec}(\xi^\star)$
+\State \Return $(\mathcal S^\star,f_A(\xi^\star),f_B(\xi^\star))$
+\end{algorithmic}
+\end{algorithm}
 
 \subsection{PW对编码与结构化初始解}
 \label{sec:pjob-encoding-cn}
 
-初始解按任务分配、PW对组成和加工周期依次构造：先将产品划分为连续区段并分配到允许腔室，再按工艺
-模式组成PW对，以辅助片补齐空位；随后安排生产周期、$2\times2$连续加工链及清洁边界，沿供片、加工和回片
-路径，结合操作时长、机械手移动与资源释放时刻依次确定各事件的开始时间。所得排程经出片顺序、资源占用和
-驻留条件检查后记为$\mathcal S^0$。将其中的产品对、辅助身份、分腔、周期占位及动作时刻对应到模型变量，
-并补齐资源次序与逻辑辅助量，得到完整初始赋值$\xi^0=\mathsf{Enc}(\mathcal S^0)$；其中$\mathsf{Enc}$
-表示物理排程到模型赋值的映射。
+初始排程按任务分配、PW对组成和加工周期依次构造。首先，将产品划分为连续区段并分配到允许腔室，按工艺模式组成PW对，以辅助片补齐空位；随后安排生产周期、$2\times2$连续加工链及清洁边界。沿供片、加工和回片路径，根据操作时长、机械手移动及资源释放时刻确定事件的开始时间，检查出片顺序、资源占用和驻留条件后得到$\mathcal S^0$。将排程中的产品对、辅助身份、分腔、周期占位及动作时刻映射到模型变量，并补齐资源次序与逻辑辅助量，得到初始赋值$\xi^0=\mathsf{Enc}(\mathcal S^0)$，其中$\mathsf{Enc}$表示物理排程到模型赋值的映射。算法中的\textproc{Initialize}返回该赋值及实例允许域$\mathcal F_{\rm run}$。
 
-采用结构保持二元骨架（structure-preserving binary skeleton，SPBS），逐层放开部分离散变量，以缩短$C_{\max}$为目标改进初始排程。第一层固定主要离散选择，调整连续时刻和取出或放入的同步选择；随后依次开放VTR
-次序、装载锁次序和其余资源次序；最后开放周期占位、前后侧及承片位置分配，保留PW对组成、辅助身份、分腔、库存指派
-和周期类型。令$t\in\{1,\ldots,5\}$为层号，$\mathcal F_t$为该层固定的离散分量索引集合，以该层起点$\widehat\xi$
-为参考，临时约束为：
+为改进初始工期，采用结构保持二元骨架（structure-preserving binary skeleton，SPBS）逐层开放离散变量。第一层固定主要离散选择，优化连续时刻和同步取放选择；第二至第四层依次开放VTR次序、装载锁次序及其余资源次序；第五层开放周期占位、前后侧及承片位置分配，并保留PW对组成、辅助身份、分腔、库存占用和周期类型。令$t\in\{1,\ldots,5\}$为层号，$\mathcal F_t$为该层固定的离散分量索引集合，$\widehat\xi$为该层的起始赋值，则临时固定约束为：
 \begin{equation}
 \xi_d=\widehat\xi_d\quad(d\in\mathcal F_t),\qquad
 \mathcal F_1\supseteq\cdots\supseteq\mathcal F_5.
 \label{eq:spbs-fix-cn}
 \end{equation}
-每层至多使用初始解改善预算的五分之一，并将当前最好可行赋值传给下一层。改善后的赋值经完整验证后作
-为第一阶段的起点，其总加工时间提供可行上界，进入第一阶段时解除全部临时固定关系。已有可行赋值可直接作
-为SPBS起点，构造与改善成本同主求解时间分别记录。
+上述五层用于原生模型。每层以缩短$C_{\max}$为目标，至多使用$T_0/5$，且须在第一阶段时限$T_A$内完成。\textproc{SPBS}返回本层保留解及核验通过的改进集合$\mathcal V$，无改进时保留输入解；$\mathcal W$汇集各次搜索的已核验赋值。当前最好解传给下一层，改善后的赋值作为第一阶段的起点并提供工期上界。临时固定关系只作用于该层子问题。
 
 \subsection{变量角色感知的候选割重排与强化学习选割}
 \label{sec:hem-extension-cn}
 
-单轮选割数量有限时，仅按个体质量排序可能选入相似候选。本文以已有HEM选割算法\citep{wang2023hem}为基础构建RL-DMCT-S，在其候选割表示中加入变量角色特征，并在层次数量控制和有序子集选择后，按角色覆盖程度与候选相似度进行重排。变量角色特征同时用于学习策略和重排评分。
+HEM通过层次策略联合决定选割数量、子集及加入次序\citep{wang2023hem}。RL-DMCT-S沿用其学习框架，在候选表示中加入变量类型与目标角色信息，并结合角色覆盖和候选代表性重排策略输出。
 
-\paragraph{变量角色特征提取}
-学习策略按有效性保留至多128个候选割，对每个候选割首先提取13维通用特征：目标平行度、有效性、非零系数比例、整数支持比例、归一化违约程度，以及割系数和目标系数
-各自的均值、最大值、最小值与标准差。进一步按变量类型和目标角色追加10维结构特征。设$\mathcal V_a$为割$a$的非
-零系数变量集合，$\alpha_{av}$为变量$v$在该割中的系数；$\mathcal V_g$依次表示二元、一般整数、连续目标、连续
-辅助及其他五类变量，$g\in\{1,\ldots,5\}$。连续目标变量指目标系数非零的连续变量。各角色的系数占比为：
+候选割先按有效性筛选，保留至多128个，再提取HEM的13维通用特征及10维变量角色特征，形成23维表示。设$\mathcal V_a$为割$a$中非零系数变量的集合，$\alpha_{av}$为变量$v$的系数。根据MILP变量属性，将$\mathcal V_g$依次定义为二元、一般整数、连续目标、连续辅助及其他五类变量的集合，$g\in\{1,\ldots,5\}$，其中连续目标变量的目标系数非零。各角色的系数占比为：
 \begin{equation}
 p_{ag}=\frac{\sum_{v\in\mathcal V_a\cap\mathcal V_g}|\alpha_{av}|}
 {\sum_{v\in\mathcal V_a}|\alpha_{av}|}.
 \label{eq:role-profile-cn}
 \end{equation}
-该统计计算各类变量的绝对系数和占总绝对系数和的比例，消除整行正比例缩放的影响，且不受同类变量编号顺序的影响。对于
-本文模型，二元角色包含配对、分腔与资源排序选择，连续角色包含目标量和动作时刻，角色划分直接读取总加工时间MILP的变量属性。
+该表示不受割的整行正比例缩放及同类变量编号顺序影响。在本文模型中，配对、分腔和资源排序选择属于二元变量，目标量和动作时刻属于连续变量。
 
-在五类占比之外，提取有限上下界变量的系数占比、正系数占比、离散与连续角色的耦合量$\chi_a$、主导已识别角色占
-比及归一化角色熵$\mathcal H_a$，组成23维输入。其中：
+除五类占比外，变量角色特征还包括有限上下界变量的系数占比、正系数占比、离散与连续角色耦合量$\chi_a$、主导已识别角色占比及归一化角色熵$\mathcal H_a$。其中，$\chi_a$衡量离散与连续变量共同参与割的程度，$\mathcal H_a$衡量系数在不同角色间的分散程度，定义为：
 \begin{equation}
 \begin{aligned}
 \chi_a&=4(p_{a1}+p_{a2})(p_{a3}+p_{a4}),\\
@@ -649,399 +686,313 @@ p_{ag}=\frac{\sum_{v\in\mathcal V_a\cap\mathcal V_g}|\alpha_{av}|}
 \end{aligned}
 \label{eq:role-information-cn}
 \end{equation}
-$\chi_a$衡量离散变量与连续变量在同一割中的系数占比，两类变量的绝对系数和各占总量的一半时取1，仅一类参与时取0；$\mathcal H_a$
-衡量五类变量系数占比的分散程度，全部系数属于同一类时为0，五类占比相同时为1。这些特征使策略能够区分通用质量相近、但变量类型及系数分布不同的候选割。
+其中约定$0\log0=0$。主导已识别角色占比取前四类占比的最大值，当前四类占比之和不超过$10^{-12}$时取第五类占比。
 
-\paragraph{学习排序与候选池构建}
-强化学习策略将23维特征作为候选表示。上层将选取比例限制在0.2以内，乘以本轮可选割总数后向下取整。在候选数与求解器限额允许时至少取2个，每轮至多取16个，记所得数量为$k$。下层以宽度为3的束搜索生成有序子集。将策略序列与质量次序合并去重，并截取至多$2k$个候选形成扩展池$\mathcal E$。质
-量原始分数依次按0.36、0.24、0.15、0.15、0.10和$-0.05$加权有效性、违约程度、整数支持比例、非其他类占比、主导已识
-别角色占比和角色熵；前三项在候选内做极差归一化，再将合成分数归一化为$q_a\in[0,1]$，零极差取零。策略序列优先进
-入候选池，质量排序补充其余候选。
+上层策略将选取比例限制在0.2以内，以该比例乘预筛前可选割数并向下取整。数量$k$通常限制在2至16个，实际取值还受可用候选数和求解器限额约束。下层以束宽3搜索有序子集。将策略序列与质量排序合并去重，优先保留策略候选，其余候选按质量排序补入，扩展池$\mathcal E$共保留至多$2k$个候选。质量评分由有效性、违约程度、整数支持比例、非其他类占比、主导已识别角色占比及角色熵构成，权重依次为0.36、0.24、0.15、0.15、0.10和$-0.05$。前三项在候选内作极差归一化，合成分数再归一化为$q_a\in[0,1]$。
 
-\paragraph{基于边际增益的角色感知重排}
-特征提取的结果继续用于重排：角色占比决定集合覆盖，角色集中程度参与割质量评价，通用特征与角色组成共同确定候选相
-似度。令$\pi_a$为按上述完整合并排序线性递减的先验分数，$d_g=\sum_{a\in\mathcal E}p_{ag}/\sum_{a\in\mathcal E,g}p_{ag}$
-为候选池中各类变量的系数占比。$s_{ab}$为候选前五维通用特征与前四类角色占比拼接向量的余弦相似度，截断至$[0,1]$且对角元
-素为1。对所选集合$A\subseteq\mathcal E$，采用：
+为兼顾割质量、策略偏好及候选间的互补性，令$j_a$为候选割在完整合并次序中的位置，$m$为该序列长度，则先验分数为$\pi_a=1-j_a/\max(1,m-1)$。令$d_g=\sum_{a\in\mathcal E}p_{ag}/\sum_{a\in\mathcal E,g}p_{ag}$为候选池的角色分布。将割与目标的平行度、有效性、非零系数比例、整数支持比例和归一化违反量与前四类角色占比拼接，计算候选间的余弦相似度$s_{ab}$，截断至$[0,1]$，并令$s_{aa}=1$。所选集合$A\subseteq\mathcal E$的评分为：
 \begin{equation}
 \begin{aligned}
-G(A)={}&\sum_{a\in A}(0.35q_a+0.20\pi_a)\\
-&+0.25\sum_gd_g\sqrt{\sum_{a\in A}p_{ag}}\\
-&+\frac{0.20}{|\mathcal E|}\sum_{b\in\mathcal E}\max_{a\in A}s_{ba}.
+G(A)={}&\sum_{a\in A}(w_q q_a+w_\pi\pi_a)\\
+&+w_R\sum_gd_g\sqrt{\sum_{a\in A}p_{ag}}\\
+&+\frac{w_S}{|\mathcal E|}\sum_{b\in\mathcal E}\max_{a\in A}s_{ba}.
 \end{aligned}
 \label{eq:cut-rerank-cn}
 \end{equation}
-第一项结合割质量与策略偏好；第二项以非减凹函数累计角色覆盖，同一角色被充分覆盖后，继续增加该类割的收益递减；第三
-项采用设施选址形式的代表性评价，使已选割覆盖候选池中的不同特征方向。这三项均为单调次模函数，其非负加权和保持单调
-次模性\citep{krause2014submodular}，据此采用边际增益贪心准则构造割子集。令$G(\varnothing)=0$，先将策略给出的
-前$\lceil0.25k\rceil$个候选加入已选集合，数量不超过实际策略输出数；随后每次加入使$G(A\cup\{a\})-G(A)$最大的候选，
-直至达到目标选割数量。相似度取决于摘要特征。同一类型的变量即使指向不同晶圆或不同腔室，也能产生相同特征；因此$G(A)$是选择候选的启发式评分，其次模性质仅涉及集合评分。
+四个权重$(w_q,w_\pi,w_R,w_S)$依次取0.35、0.20、0.25和0.20。第一项结合质量与策略偏好，第二项使同一角色被重复覆盖时的边际收益递减，第三项以设施选址形式衡量候选代表性。非负权重下，各项及其和均为单调次模函数\citep{krause2014submodular}。取$G(\varnothing)=0$，先保留策略序列的前$\lceil 0.25k\rceil$个候选，数量不超过实际策略输出数，再依次加入边际增益$G(A\cup\{a\})-G(A)$最大的候选，直至选满$k$个。
 
-选割策略沿用HEM的分层策略梯度框架进行离线训练\citep{wang2023hem}。上层采样选割比例，下层采样有序子集；两级策略均以原始--对偶积分的负值为回报，采用带指数移动平均基线的REINFORCE更新。推理时固定网络参数，并保留求解器对强制割和可选数量的限制。
+策略采用HEM的分层策略梯度框架离线训练\citep{wang2023hem}：上层采样选割比例，下层采样有序子集，两级均以原始--对偶积分的负值为回报，使用带指数移动平均基线的REINFORCE更新，基线以0.9和0.1分别加权历史值和当前批次均值。推理时固定网络参数，并遵守求解器的强制割要求及可选数量限制。
 
-\subsection{两阶段求解与停机准则}
+\subsection{字典序求解的搜索范围与停机准则}
 \label{sec:two-stage-stop-cn}
 
-\paragraph{第一阶段的总加工时间优化}
-SCIP以通过验证的初始赋值为起点，在完整可行域$\mathcal F$上最小化$f_A=C_{\max}$。
-晶圆配对、分腔、周期安排和资源次序均可调整。RL-DMCT-S在选割时提取候选特征，调用训练后的策略并重排候选。搜索过程中，较短的可行总加工时间更新上界$U_A$，分支定界给出全局下界$L_A$。
-单台对准器依次处理全部$N$片产品。按本文设备的动作时长，首片进入对准器前至少用时7~s，每片产品的放入、对准和取出至少占用对准器28~s，末片离开对准器后完成加工与回片至少用时261~s。因此，在模型中加入总加工时间下界$C_{\max}\ge L_{\rm AL}=268+28N$~s。
-当已有可行排程且全局总加工时间间隙$g_A\le\bar g_A$时，切换至第二阶段。将当前总加工时间最短的排程对应的赋值记为$\widehat\xi$，由末片产品回片时刻得到总加工时间$\widehat C$。若初始总加工时间已等于$L_{\rm AL}$，即可在选割前切换目标。
+第一阶段以改进后的初始赋值为起点，按$\mathfrak C_A$在实例允许域$\mathcal F_{\rm run}$内执行完整域搜索或局部搜索，并调用RL-DMCT-S选割。完整域搜索开放实例允许的全部决策；局部搜索固定部分离散决策，优化所选作业的资源次序与时刻。当前最好可行工期给出上界$U_A$，工期间隙采用对$\mathcal F_{\rm run}$有效的全局下界$L_A$，并加入第~\ref{sec:experiment-settings-cn}节的AL容量下界。\textproc{SearchA}在达到工期间隙阈值、触发停滞或到达$T_A$时返回已核验的改进集合。从已核验的排程中选取工期最短的$\widehat\xi$，令$\widehat C=f_A(\widehat\xi)$。若初解的工期已达到有效下界，算法直接切换到第二阶段。
 
-\paragraph{第二阶段的工艺目标优化}
-以$\widehat\xi$为起点，保留其总加工时间上界与主要离散决策，求解
+第二阶段以$\widehat\xi$为起始排程，在工期上界$\widehat C$及其数值容差内最小化第二目标$f_B$（工艺代价）。令$\mathcal D_{\rm fix}$为当前搜索范围内固定的离散决策索引集合，子问题为：
 \begin{equation}
 \begin{aligned}
-\min_{\xi\in\mathcal F}\quad & f_B(\xi)\\
-\text{}\quad & C_{\max}\le\widehat C+\varepsilon_C,\\
+\min_{\xi\in\mathcal F_{\rm run}}\quad & f_B(\xi)\\
+\text{s.t.}\quad & C_{\max}\le\widehat C+\varepsilon_C,\\
 &\xi_d=\widehat\xi_d\qquad(d\in\mathcal D_{\rm fix}).
 \end{aligned}
 \label{eq:secondary-domain-cn}
 \end{equation}
-其中$\varepsilon_C=10^{-6}$~s为总加工时间比较的数值容差。$\mathcal D_{\rm fix}$包括取出或放入的同步选择以外的主要离散决策，涵盖配对、分腔、周期占位、辅助片身份、承片位置及资源次序。交接时的清洁位置和污染度阈值差额随之确定。同一PW对在同地点的取出或放入动作是否同步，以及各动作的连续时刻，仍可调整。交接排程的工艺目标$f_B(\widehat\xi)$为初始可行上界。第二阶段的上下界$U_B,L_B$仅适用于保留的结构和总加工时间上界。此时$\gamma E$是常数，仅跨清洁安排比较时，$\gamma$才可能改变选择。
+其中，$\varepsilon_C=10^{-6}$~s为工期比较的数值容差。搜索范围依次扩大：首先固定除同步取放选择以外的离散结构，仅优化同一PW对在同地点的同步取放选择和动作时刻；随后保留配对、分腔、周期占位及前侧位置，开放机械手服务次序、承片位置和末端卸片次序；最后开放实例允许的全部离散决策。以$r=1,2,3$依次标记上述范围，固定结构时清洁位置及$E$不变，工艺目标的改善来自驻留调整。算法先以实例允许域和工期上界构造$\mathcal F_C$，\textproc{SearchB}再施加第$r$个范围的固定关系，以前一范围保留解为起点求解。每次调用至多使用$T_{B,r}$，同时服从第二阶段总时限$T_B$和剩余总预算。
 
-\paragraph{目标切换与停机条件}
-记$\bar g_A,\bar g_B$为预先给定的相对最优性间隙阈值。对阶段$k\in\{A,B\}$，用该阶段目标的可行上界$U_k$和对偶下界$L_k$计算间隙。两界均有限且$L_k\le U_k$时，
+以相对最优性间隙控制何时切换到第二阶段以及何时结束第二阶段搜索，阈值分别为$\bar g_A$和$\bar g_B$。对阶段$k\in\{A,B\}$，当可行上界$U_k$与对偶下界$L_k$均有限且$L_k\le U_k$时，定义：
 \begin{equation}
 g_k=
 \begin{cases}
 0, & U_k=L_k=0,\\[2pt]
 \dfrac{|U_k-L_k|}{\min\{|U_k|,|L_k|\}}, & U_kL_k>0,\\[5pt]
-+\infty, & \text{其余情形}.
-\end{cases}
++\infty, & \text{其余情形}
+\end{cases}.
 \label{eq:stage-relative-gap-cn}
 \end{equation}
-按间隙求解时，两阶段均不设固定时限。第一阶段以$\bar g_A$控制目标切换。例如，当$L_A>0$且$\bar g_A=0.01\%$时，切换条件为$U_A\le1.0001L_A$。若$U_A=L_A$，所得总加工时间即为全局最优总加工时间。第二阶段在$g_B\le\bar g_B$时停机。若$U_B=L_B$，所得工艺目标值在保留的总加工时间上界和离散结构下达到最优。
+当$g_A\le\bar g_A$时，算法从第一阶段切换到第二阶段。第二阶段在某一受限范围达到$g_B\le\bar g_B$或用满该范围预算后，若总预算尚有剩余且未触发整体停机条件，则进入下一启用范围；当工期上界内的完整搜索域达到工艺间隙阈值时，结束第二阶段。这里的工艺间隙对应式~\eqref{eq:secondary-domain-cn}的当前搜索域，固定结构的零间隙表示该结构内最优。第一目标及其最优解集上的第二目标均达到相应下界时，得到该实例允许域内的字典序最优解。算法中的$\operatorname{Gap}(U,L)$即式~\eqref{eq:stage-relative-gap-cn}定义的间隙函数。\textproc{SearchB}返回保留解、已核验改进集合$\mathcal V$、当前范围下界$L_{B,r}$及终止状态$\omega_r$。状态$\mathrm{gap}$和$\mathrm{range}$分别表示达到当前范围间隙或用满范围预算；$\mathrm{stall}$和$\mathrm{total}$表示第二阶段停滞或达到第二阶段、算法总时限。无改进时保留输入解。
 
-算法保留满足总加工时间上界且$f_B$不大于$f_B(\widehat\xi)$的最好可行赋值$\xi^\star$，将其解码为晶圆排程。固定预算对照按预分配的时限求解各阶段，第一阶段到时以当前总加工时间最短的可行排程进入第二阶段，各阶段取得最优解后可提前结束。
+搜索还受停滞条件和时间预算约束。每棵分支定界树独立累计无可行目标改善的节点数，$U_k$下降时清零，仅下界改善时继续累计；连续处理$P_k$个节点仍无改善即触发停滞。连续无改善时间达到$\Delta_k$时亦触发停滞；\textproc{ResetStagnation}在切换到第二阶段时重置该计时。第一阶段触发停滞或达到时限$T_A$时，算法以当前工期最短的可行排程作为第二阶段的起点。若算法总预算已用尽，则直接返回保留的可行排程。第二阶段触发整体停滞或用尽预算时也返回保留的可行排程。各阶段记录实际间隙及终止原因，最终在已核验解的最短工期及其容差范围内，保留工艺目标最小的排程。
 
 \subsection{基于任务映射的晶圆级解码}
 \label{sec:pjob-decoding-cn}
 
-$\xi^\star$表示上述构造、搜索及时序精修最终保留的可行赋值；$\mathcal S^\star$是对应的具体晶圆排程。$\mathsf{Dec}$是
-排程解码函数，按$\mathcal S^\star=\mathsf{Dec}(\xi^\star)$恢复实际晶圆身份和全部事件时刻。对任务$j$，将满足
-$\sum_\ell x_{j\ell pr}=1$的对内位置按首次从LP取出产品的开始时刻非递减排列；同刻依次按来源LP、对编号和对内位置升序排列。
-$i_j^{(k)}$是排序后的对内位置索引，表示任务$j$的第$k$片产品对应的位置。依据任务内编号映射恢复：
+最终可行赋值$\xi^\star$通过$\mathsf{Dec}$恢复晶圆身份，得到排程$\mathcal S^\star=\mathsf{Dec}(\xi^\star)$。对任务$j$，将满足$\sum_\ell x_{j\ell pr}=1$的对内位置按首次从LP取出产品的开始时刻非递减排列；同刻依次按来源LP、对编号和对内位置升序排列。令$i_j^{(k)}$为排序后的第$k$个对内位置索引，则实际晶圆身份按以下映射恢复：
 \begin{equation}
 i_j^{(k)}\longmapsto\mathrm{Pjob}_j[k]
 \longmapsto\mathcal L_j[k],\qquad k=1,\ldots,N_j.
 \label{eq:pjob-decoding-cn}
 \end{equation}
-库存与出片顺序约束保证映射前后的来源LP一致，同刻排序规则保证映射的确定性。将恢复的实际编号关联至相应位置的全部事件，
-生成具体晶圆动作表。映射保留腔室、资源和动作时刻，
-因而保留总加工时间、各配方的驻留分布和各腔的污染度变化。
+库存与出片顺序约束保证映射前后的来源LP一致，同刻排序规则保证映射唯一。将实际编号关联至该位置的全部事件，即得到晶圆动作表。解码保留腔室、资源和动作时刻，因此保持总加工时间、各配方驻留分布及各腔污染度变化不变。最后，根据逐片动作时刻和各腔周期次序核验路线、加工次数、辅助片借还、资源容量、出片顺序及驻留约束，并计算两项目标值。算法~\ref{alg:rldmct-cn}中的目标比较与最终选解均使用这些实际事件计算的$f_A$和$f_B$。
 
-以解码排程中的逐片动作时刻和各腔的周期次序检验路线、加工次数、辅助片借还、资源容量、出片顺序和驻留约束，并计算两项目标值。
+\FloatBarrier
 
-\section{计算实验与结果分析}
+\section{计算实验与结果}
 \label{sec:experiments-cn}
 
-\subsection{实验设置与评价方法}
+\subsection{实验设置}
+
 \label{sec:experiment-settings-cn}
 
-先在设备允许的两种末端卸片次序下求小批次的目标下界和可达排程，再以先取出前侧的晶圆对的常规规则（$b_{cq}=0$）比较RL-DMCT两阶段流程。表~\ref{tab:certified-grid-cn}至表~\ref{tab:mixed-ablation-cn}的第一阶段间隙按相应总加工时间搜索域计算，第二阶段间隙按交接结构计算。
+实验在配备20个逻辑处理器和32~GB内存的Windows~11平台上完成。通过PySCIPOpt~6.1.0调用SCIP，
+每次SCIP求解使用一个CPU线程。
 
-\paragraph{设备与计算环境}
-计算平台为Windows~11，配备20个逻辑处理器和约32~GB内存。SCIP求解使用PySCIPOpt~6.1.0，学习选割在Python~3.12.12中执行；投影总加工时间搜索使用Python~3.13.5与OR-Tools~9.15.6755。
-除各实例另行给定的库存与污染度阈值外，辅助片库存为$D=8$片，存储容量为10片，污染度阈值为$H=3$。ATR与VTR容量分别为2片与4片，AL容
-量为1片，上、下LL各有2个槽位，每个工艺腔有4个工位。加工时长为$(d_\zeta,d_\psi,d_{\mathrm{cl}})=(180,90,500)$~s。
-ATR与VTR每次取出或放入晶圆分别用时$d_o^{\rm ATR}=4$~s、$d_o^{\rm VTR}=1$~s，腔室半周旋转用时$r_c=2$~s。两次动作位于不同地点时，ATR与VTR的常规换位时间分别为$t_{\rm ATR}=3$~s、$t_{\rm VTR}=2$~s。同地点或上、下装载锁之间的移动时间为零。ATR从装载锁空载前往LP或大气辅助片库取出晶圆时，移动时间取$t_{\rm empty}=6$~s。
-对准、抽气和放气时长为$(t_{\rm AL},t_{\rm pump},t_{\rm vent})=(20,30,25)$~s，LL槽位复位时长
-为$(t_{\rm U}^{\rm reset},t_{\rm L}^{\rm reset})=(30,25)$~s。排程时域包含LL槽位复位时间。2片和4片阈值实例的时域上界为$B=10000$~s；
-8片、16片阈值实例与表~\ref{tab:matched-objectives-cn}的混合实例均取$B=100000$~s。极差平方项的时间尺度为$\delta=1$~s，腔室污染度项的权重为$\gamma=1$~s/周期，总加工时间比较容差为$\varepsilon_C=10^{-6}$~s。
-除另有说明外，固定预算对照实验的各项指标均取求解种子1、2、3对应结果的算术平均值。
+并行加工、链式加工和清洁的单周期时长分别为180、90和500~s。腔室旋转半周需2~s，ATR与VTR单次取片或放片分别需4和1~s。
+ATR与VTR常规异地移动分别需3和2~s，ATR从装载锁空载前往供片端取片需6~s，同地点及上、下装载锁之间的移动时间均为零。
+对准、抽气和放气分别需20、30和25~s，上、下装载锁的槽位复位分别需30和25~s。辅助片库容量为10片，库存为8片。模块
+非加工驻留和机械手持有单片晶圆的时间上限均为100~s。排程时域上限限定设备事件的最迟发生时刻。2片与4片的时域上限
+为$10\,000$~s，8片及以上为$100\,000$~s。
 
+HEM与RL-DMCT-S分别在同一组旋转腔调度MILP算例上训练。以$(N_\zeta,N_\psi)$表示一个算例中采用$4\times1$并行工艺和$2\times2$链式工艺的产品晶圆数，五个训练算例的组成为$(4,0)$、$(0,4)$、$(4,4)$、$(4,8)$和$(8,4)$。每条训练轨迹从中随机抽取一个算例，在SCIP求解过程中采集选割决策，以30~s求解时限内原始--对偶积分的负值为回报。
+HEM输入13维通用特征，RL-DMCT-S输入23维特征。两者的隐藏层宽度均为128，采用Adam训练60轮，每轮采集8条求解轨迹，下层策略更新的小批量大小为8。下层与上层学习率分别为$10^{-4}$和$5\times10^{-4}$。测试时固定网络权重，在同一实例内按求解种子配对比较选割策略。所用混合实例的供片配置见表~\ref{tab:comparison-cases-cn}。
 
-\paragraph{选割策略的训练与迁移}
-HEM基线以13维通用特征训练，RL-DMCT-S中的分层策略以23维输入单独训练。两者采用128维隐藏层、Adam和大小为8的批量，训练60轮，每轮4个更新步骤。下层和上层学习率分别为$10^{-4}$和$5\times10^{-4}$。训练回报取单次30~s求解预算内原始--对偶积分的负值，未做回报归一化。表~\ref{tab:mixed-ablation-cn}使用训练种子1的第60轮检查点，RL-DMCT-S和HEM的训练时间分别为469.41和470.30~s。训练实例来自早期Petri网调度模型。可追溯的五个实例按两类产品片数计分别为$(4,0)$、$(0,4)$、$(4,4)$、$(4,8)$和$(8,4)$。在本文的联合调度模型上进行推理时，网络参数、候选数、束宽及重排权重均保持固定。
+\begin{table}[pos=!htbp,width=\linewidth]\centering\footnotesize
+\caption{选割与目标比较所用混合实例的供片配置}
+\label{tab:comparison-cases-cn}
+\setlength{\tabcolsep}{2.3pt}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\begin{tabularx}{\linewidth}{@{}c*{4}{>{\centering\arraybackslash}X}c@{}}\toprule
+\multirow[c]{2}{*}{实例} & \multicolumn{4}{c}{Pjob（并行片数，链式片数）} & \multirow[c]{2}{*}{时域（s）}\\
+\cmidrule(lr){2-5}
+ & LP1 & LP2 & LP3 & LP4 & \\\midrule
+A3    & $(1,0)$ & $(0,1)$ & $(0,0)$ & $(0,0)$ & $10\,000$\\
+B3、B6 & $(1,0)$ & $(1,0)$ & $(0,1)$ & $(0,1)$ & $10\,000$\\
+C3、C6 & $(1,1)$ & $(1,1)$ & $(1,1)$ & $(1,1)$ & $100\,000$\\
+D3、D6 & $(2,2)$ & $(2,2)$ & $(2,2)$ & $(2,2)$ & $100\,000$\\
+E6 & $(7,6)$ & $(6,7)$ & $(6,6)$ & $(6,6)$ & $100\,000$\\
+\bottomrule\end{tabularx}
+\end{table}
 
-\paragraph{实例与评价指标}
-各配置的模块非加工驻留时间和机械手持有单片晶圆的时间上限均为100~s。
+本节设备参数还给出AL容量下界。首片进入AL前至少需7~s，每片产品放入、对准和取出至少占用AL 28~s，末片离开AL后完成
+加工及回片至少需261~s，故在工期搜索中加入$C_{\max}\ge L_{\rm AL}=268+28N$~s。
 
-阈值实验将2、4、8、16片分别配置为纯$4\times1$、纯$2\times2$及两种产品等量混合。2片纯工艺由LP1供片，取$(H,D)=(2,4)$。2片混合工艺由两个端口各供一种产品，取$(H,D)=(5,8)$。其余阈值实例均取$(H,D)=(10,8)$，四个端口等量供片。4片混合工艺的前、后两个端口分别供应$4\times1$和$2\times2$产品。8片和16片混合工艺在每个端口均等量供应两种产品。
-
-\subsection{末端卸片次序与单点Pareto前沿}
-\label{sec:structural-front-cn}
-
-\noindent\textbf{命题1（链式产品的驻留下界）}\quad
-在本文的加工规则和设备参数下，设批次共有$N$片产品，其中$N_\psi$片采用$2\times2$工艺。每片链式产品的腔内非加工驻留至少为$2r_c+2d_o^{\rm VTR}=6$~s。对$\delta>0$和$\gamma\ge0$，任一可行排程均满足$f_B\ge(6\,\mathrm{s})N_\psi/N$。
-
-\noindent\textit{证明。}
-链式产品先在前侧完成首次工艺加工。两次工艺加工之间，腔室须旋转一次，使VTR能取出原后侧的晶圆对，再放入下一对，至少用时$r_c+2d_o^{\rm VTR}=4$~s。该产品在后侧完成第二次工艺加工，取出前还须旋转一次。链内产品在下次换片时随腔室旋转，链末产品可在前侧为纯辅助对时立即旋转，两者均至少再等待$r_c=2$~s。对所有产品求平均，并利用并行产品驻留、极差惩罚和腔室污染度项均非负，即得所述下界。若链式产品均驻留6~s、并行产品均为零驻留，则各配方内的极差均为零，此时只要$\gamma E=0$，工艺目标即达到下界。
-
-\paragraph{小批次总加工时间下界}
-对准器容量下界$C_{\max}\ge268+28N$给出两片实例的总加工时间下界324~s。对4片和8片实例，构造保留产品配对、分腔、周期、前后侧选择及产品路线和资源容量的事件投影，放松辅助片与清洁作业的占用；后侧产品在末次加工后仍须至少旋转2~s才能取出。原问题的任一可行排程均可投影为可行赋值，故投影的最优总加工时间是原问题的下界。
-
-设待检验总加工时间上限为$C$，腔室$c$的生产周期数为$q_c$。产品最早于76~s完成装腔，生产周期结束后至少还需40~s完成回片；各生产周期至少持续90~s且同腔不重叠，故$90q_c\le C-116$。在$C\le552$~s时，每腔保留四个候选周期即可。固定离散选择后，整数差分约束$t_j\ge t_i+d$满足$\lfloor t_j\rfloor\ge\lfloor t_i\rfloor+d$，共同向下取整保持时序可行。4片投影在396~s上限下不可行，8片投影的最优总加工时间为552~s，因而连续时间原问题的总加工时间下界分别为397和552~s。
-
-\noindent\textbf{推论（等量混合小批次的完整Pareto前沿）}\quad
-取双源供片、8片辅助片，两类产品均可在两腔加工。2片和4片实例中每个使用的端口各供一种配方，8片实例中四个端口均供两片，两种配方各一片。2片、$H=3$的非支配目标集合为$\{(324,3)\}$。4片和8片在$H=3,10$两档下分别为$\{(397,3)\}$和$\{(552,3)\}$。目标对依次表示总加工时间（s）和工艺目标（等效s）。三种规模均有$N_\psi=N/2$，命题1给出工艺目标下界3。以下排程同时达到上述总加工时间下界和工艺目标下界，因而支配同一实例中所有与之不同的可行目标向量。
-
-2片和4片的达界排程均从常规卸片排程出发，在各自原总加工时间上限内开放搬运次序和末端卸片选择，配对、分腔和周期占位沿用常规排程。4片排程中，CH2于290~s完成末次工艺加工。腔室旋转后，VTR于292至293~s取出产品；腔室转回后，VTR于343至344~s取出辅助片。这份排程在两档污染度阈值下均可执行。
-
-8片排程分两步得到。先只改变CH2的末端卸片次序。CH2于448~s完成工艺加工。腔室旋转后，VTR于450至451~s取出产品；腔室转回后，VTR于457至458~s取出辅助片。四片链式产品的驻留由$(6,6,7,7)$变为$(6,6,6,6)$~s，四片并行产品的驻留均为零。两档阈值下，总加工时间均保持553~s，工艺目标由3.75降至3。
-
-随后，在$H=10$下保留原排程的产品供片与加工开始时刻，指定逐片驻留目标，重新安排末端搬运，得到$(552,3)$。在前述553~s排程中，装载锁于564~s完成复位。552~s排程的最后一对辅助片在658~s才归还真空存储区，设备因此晚94~s释放。对于$H=3$，从该配置的553~s排程出发，将最后两个产品对放入下装载锁、从下装载锁取出及放入原晶圆盒的动作各提前1~s，即得到$(552,3)$。CH2仍在598至1098~s清洁，设备仍于1108~s释放。
-
-\subsection{交接阈值与固定结构下的工艺目标}
+\subsection{两阶段间隙阈值的参数扰动}
 \label{sec:gap-switch-results-cn}
 
-总加工时间切换阈值$\bar g_A$决定何时选定配对和资源次序，工艺停机阈值$\bar g_B$决定在这一结构内将动作时刻优化到何种精度。两个阈值均取$10\%$、$1\%$和$0.01\%$，每个实例形成九种组合。第一阶段沿用种子1的搜索轨迹，选取首个达标排程，或以可行解池及投影下界恢复交接点。在同一交接点上，第二阶段若已有满足$\bar g_B$的排程与有效下界，则直接交付，否则按指定间隙重新定时。
+算法性能受到参数配置的显著影响，参数的选择十分重要，因此，通过参数扰动实验获得最优参数。参数扰动实验覆盖七种批
+量、两档清洁阈值和三种工艺模式，共42个实例，每个实例进行三次种子实验，每个实验
+的求解时限为3600s。每组阈值报告一份可行排程的工期（秒）与工艺目标（等效秒），按工期优先的字典序选择各例的最佳
+阈值，目标对并列时取较宽松的阈值，得到附录表~\ref{tab:certified-grid-cn}。
 
-总加工时间交接点来自分层初始化后的搜索或已有可行排程。8片和16片由保留产品搬运或加工模式的松弛模型取得总加工时间下界，可行上界取自原模型的完整排程。8片混合实例用同配置下种子2的可行排程初始化种子1的搜索。工艺下界可由驻留约束与极差平方项的线性支撑得到。该组实验评价交接阈值与驻留的关系，选割性能另用共同初解、共同预算的对照评价。
+根据附录表~\ref{tab:certified-grid-cn}，部分小批量实例收紧工期间隙阈值后，第一阶段所得排程的工期缩短，C5和D5的工期达到全域下界。
+在D5上，第一阶段所得工期相同时，收紧第二阶段的工艺间隙阈值可进一步降低工艺代价。多数大批量实例在工期间隙达标前已用满第一阶段预算，
+继续收紧阈值通常未能改善所得排程。各例在第二阶段均固定起始排程的离散结构，并在该结构内达到设定的工艺间隙。为区分阈值与求解时限的影响，对
+$H=3$的纯链式实例E2、F2和G2分别追加456、668和870~s的第一阶段预算，追加第一阶段预算后，三个大批量纯链式实例均取得
+了更短工期，证明对于大批量实例，求解时限是制约其搜索的主要因素。
 
-\begin{table}[!htbp]
-\centering\small
-\caption{常规卸片下两阶段间隙阈值与目标值}
-\label{tab:certified-grid-cn}
-\setlength{\tabcolsep}{5pt}
-\renewcommand{\arraystretch}{1.0}
-\begin{tabular}{@{}ccccccc@{}}\toprule
-\multirow{2}{*}{片数} & \multirow{2}{*}{工艺} & \multirow{2}{*}{$\bar g_A$ (\%)} & \multirow{2}{*}{$f_A$ (s)} & \multicolumn{3}{c}{$f_B$（等效秒）}\\
-\cmidrule(l){5-7}
- & & & & $\bar g_B{=}10\%$ & $\bar g_B{=}1\%$ & $\bar g_B{=}0.01\%$\\\midrule
-\multirow{9}{*}{2} & \multirow{3}{*}{$4\times1$} & 10 & 324.00 & 0.00 & 0.00 & 0.00\\
- &  & 1 & 324.00 & 0.00 & 0.00 & 0.00\\
- &  & 0.01 & 324.00 & 0.00 & 0.00 & 0.00\\
-\cmidrule(l){2-7}
- & \multirow{3}{*}{$2\times2$} & 10 & 337.00 & 13.00 & 13.00 & 13.00\\
- &  & 1 & 331.00 & 7.00 & 7.00 & 7.00\\
- &  & 0.01 & 331.00 & 7.00 & 7.00 & 7.00\\
-\cmidrule(l){2-7}
- & \multirow{3}{*}{混合} & 10 & 327.00 & 6.50 & 6.50 & 6.50\\
- &  & 1 & 327.00 & 6.50 & 6.50 & 6.50\\
- &  & 0.01 & 324.00 & 5.00 & 5.00 & 5.00\\
+\subsection{选割策略与分层初解的消融比较}
+
+RL-DMCT主要从三个方面进行改进，分布是结果特征感知矩阵，结构重排以及SPBS，为了考察这三个改进的有效性，表~\ref{tab:mixed-ablation-cn}
+在清洁阈值相同的三个混合实例上比较。关闭候选割重排时保留网络参数与变量角色特征，移除SPBS时从基础可行排程开始搜索，HEM和默认SCIP替换第一阶段的选割策略。算法总时限均为3600~s，若第一阶段用尽算法总预算，则以届时保留的可行排程评价两项目标。
+
+同一种子下，各配置按工期优先的字典序比较。工期$f_A$以秒计，工艺代价$f_B$以等效秒计，两项目标的比较容差均为$10^{-4}$。记$L_k^{\rm ref}$
+为目标$k$在实例允许域的全域下界，相应的终点对应间隙为$g_k^{\rm ref}=100(f_k-L_k^{\rm ref})/L_k^{\rm ref}$，$k\in\{A,B\}$。B6、D6、E6
+的两项参照下界依次为$(397,3.46875)$、$(810,3.404296875)$和$(1884,3.3942)$。第二阶段以起始排程的离散结构为固定条件，用该结构内的下界计算停机间隙。
+
+在表~\ref{tab:mixed-ablation-cn}所列的B6配对中，完整算法在三个种子上均取得了更短的工期，前两个种子的工艺目标也是最低的，种子3的工艺目标
+较高，且比部分对照配置耗时更长。按工期优先的字典序，完整算法在该种子上的优势来自更短的工期。D6和E6的所有配置均在第一阶段用尽
+算法总预算，与移除SPBS的配置相比，保留分层改进的配置在各个种子上均取得更短的工期和更低的工艺代价。共用改进初解时，两例中的各选割策略均返回相同
+的目标对。这两个实例说明了在时间预算有限的大规模实例中，SPBS的作用最大。
+
+\label{sec:algorithm-contribution-cn}
+\begin{table}[pos=!tp,width=\textwidth]\centering\footnotesize
+\caption{固定时限下各配置的逐种子目标值与对应间隙}
+\label{tab:mixed-ablation-cn}
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{2pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}cccc*{5}{!{\hspace{2pt}}cc}@{}}
+\toprule
+\multirow[c]{2}{*}[-2.5pt]{实例} & \multirow[c]{2}{*}[-2.5pt]{种子} & \multirow[c]{2}{*}[-2.5pt]{时限(s)} & \multirow[c]{2}{*}[-2.5pt]{目标}
+ & \multicolumn{2}{c}{RL-DMCT} & \multicolumn{2}{c}{关闭重排} & \multicolumn{2}{c}{移除SPBS} & \multicolumn{2}{c}{HEM} & \multicolumn{2}{c}{SCIP默认}\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}\cmidrule(lr){13-14}
+ & & & & 目标值 & 对应间隙 & 目标值 & 对应间隙 & 目标值 & 对应间隙 & 目标值 & 对应间隙 & 目标值 & 对应间隙\\
 \midrule
-\multirow{9}{*}{4} & \multirow{3}{*}{$4\times1$} & 10 & 404.00 & 45.00 & 45.00 & 45.00\\
- &  & 1 & 397.00 & 45.00 & 45.00 & 45.00\\
- &  & 0.01 & 397.00 & 45.00 & 45.00 & 45.00\\
-\cmidrule(l){2-7}
- & \multirow{3}{*}{$2\times2$} & 10 & 427.00 & 25.00 & 25.00 & 25.00\\
- &  & 1 & 404.00 & 43.00 & 43.00 & 43.00\\
- &  & 0.01 & 404.00 & 43.00 & 43.00 & 43.00\\
-\cmidrule(l){2-7}
- & \multirow{3}{*}{混合} & 10 & 406.00 & 11.00 & 11.00 & 11.00\\
- &  & 1 & 397.00 & 3.50 & 3.50 & 3.50\\
- &  & 0.01 & 397.00 & 3.50 & 3.50 & 3.50\\
+ & \multirow[c]{2}{*}{1} & \multirow[c]{2}{*}{1343.43} & $f_A$  & 397 & 0\% & 406 & 2.27\% & 410 & 3.27\% & 403 & 1.51\% & 406 & 2.27\%\\
+ &  &  & $f_B$  & 5.5 & 58.56\% & 11 & 217.12\% & 18 & 418.92\% & 80.5 & 2220.72\% & 11 & 217.12\%\\
+\addlinespace[2.5pt]
+\multirow[c]{2}{*}{B6} & \multirow[c]{2}{*}{2} & \multirow[c]{2}{*}{2097.87} & $f_A$  & 400 & 0.76\% & 406 & 2.27\% & 409 & 3.02\% & 406 & 2.27\% & 406 & 2.27\%\\
+ &  &  & $f_B$  & 5 & 44.14\% & 11 & 217.12\% & 15 & 332.43\% & 11 & 217.12\% & 11 & 217.12\%\\
+\addlinespace[2.5pt]
+ & \multirow[c]{2}{*}{3} & \multirow[c]{2}{*}{2835.09} & $f_A$  & 397 & 0\% & 399 & 0.50\% & 400 & 0.76\% & 400 & 0.76\% & 403 & 1.51\%\\
+ &  &  & $f_B$  & 13 & 274.77\% & 6.5 & 87.39\% & 5.5 & 58.56\% & 5 & 44.14\% & 11.5 & 231.53\%\\
 \midrule
-\multirow{9}{*}{8} & \multirow{3}{*}{$4\times1$} & 10 & 575.00 & 1310.87 & 1310.87 & 1310.87\\
- &  & 1 & 571.00 & 1261.37 & 1211.62 & 1211.62\\
- &  & 0.01 & 566.00 & 1523.62 & 1469.12 & 1469.12\\
-\cmidrule(l){2-7}
- & \multirow{3}{*}{$2\times2$} & 10 & 565.00 & 236.50 & 236.50 & 236.50\\
- &  & 1 & 549.00 & 39.87 & 39.87 & 39.87\\
- &  & 0.01 & 544.00 & 86.87 & 86.87 & 86.87\\
-\cmidrule(l){2-7}
- & \multirow{3}{*}{混合} & 10 & 570.00 & 13.62 & 13.62 & 13.62\\
- &  & 1 & 556.00 & 11.75 & 11.75 & 11.75\\
- &  & 0.01 & 553.00 & 11.75 & 11.75 & 11.75\\
+ & \multirow[c]{2}{*}{1} & \multirow[c]{2}{*}{3600} & $f_A$  & 1637 & 102.10\% & 1637 & 102.10\% & 1675 & 106.79\% & 1637 & 102.10\% & 1637 & 102.10\%\\
+ &  &  & $f_B$  & 1474.12 & 43201.89\% & 1474.12 & 43201.89\% & 5034.25 & 147779.29\% & 1474.12 & 43201.89\% & 1474.12 & 43201.89\%\\
+\addlinespace[2.5pt]
+\multirow[c]{2}{*}{D6} & \multirow[c]{2}{*}{2} & \multirow[c]{2}{*}{3600} & $f_A$  & 1637 & 102.10\% & 1637 & 102.10\% & 1675 & 106.79\% & 1637 & 102.10\% & 1637 & 102.10\%\\
+ &  &  & $f_B$  & 1641 & 48103.79\% & 1641 & 48103.79\% & 5034.25 & 147779.29\% & 1641 & 48103.79\% & 1641 & 48103.79\%\\
+\addlinespace[2.5pt]
+ & \multirow[c]{2}{*}{3} & \multirow[c]{2}{*}{3600} & $f_A$  & 1637 & 102.10\% & 1637 & 102.10\% & 1675 & 106.79\% & 1637 & 102.10\% & 1637 & 102.10\%\\
+ &  &  & $f_B$  & 1641 & 48103.79\% & 1641 & 48103.79\% & 5034.25 & 147779.29\% & 1641 & 48103.79\% & 1641 & 48103.79\%\\
 \midrule
-\multirow{9}{*}{16} & \multirow{3}{*}{$4\times1$} & 10 & 882.00 & 1311.12 & 1294.47 & 1294.47\\
- &  & 1 & 830.00 & 1641.00 & 1584.25 & 1584.25\\
- &  & 0.01 & 828.00 & 732.00 & 694.06 & 694.06\\
-\cmidrule(l){2-7}
- & \multirow{3}{*}{$2\times2$} & 10 & 885.00 & 455.35 & 455.35 & 455.35\\
- &  & 1 & 805.00 & 1881.81 & 1821.00 & 1821.00\\
- &  & 0.01 & 805.00 & 1881.81 & 1821.00 & 1821.00\\
-\cmidrule(l){2-7}
- & \multirow{3}{*}{混合} & 10 & 870.00 & 1471.75 & 1471.75 & 1471.75\\
- &  & 1 & 817.00 & 1026.50 & 981.62 & 981.62\\
- &  & 0.01 & 810.00 & 978.37 & 934.50 & 934.50\\
-\bottomrule
-\end{tabular}
+ & \multirow[c]{2}{*}{1} & \multirow[c]{2}{*}{3600} & $f_A$  & 4128 & 119.11\% & 4128 & 119.11\% & 5071 & 169.16\% & 4128 & 119.11\% & 4128 & 119.11\%\\
+ &  &  & $f_B$  & 3549.34 & 104470.74\% & 3549.34 & 104470.74\% & 5034.82 & 148235.98\% & 3549.34 & 104470.74\% & 3549.34 & 104470.74\%\\
+\addlinespace[2.5pt]
+\multirow[c]{2}{*}{E6} & \multirow[c]{2}{*}{2} & \multirow[c]{2}{*}{3600} & $f_A$  & 4128 & 119.11\% & 4128 & 119.11\% & 5071 & 169.16\% & 4128 & 119.11\% & 4128 & 119.11\%\\
+ &  &  & $f_B$  & 3982.8 & 117241.35\% & 3982.8 & 117241.35\% & 5034.82 & 148235.98\% & 3982.8 & 117241.35\% & 3982.8 & 117241.35\%\\
+\addlinespace[2.5pt]
+ & \multirow[c]{2}{*}{3} & \multirow[c]{2}{*}{3600} & $f_A$  & 4135 & 119.48\% & 4135 & 119.48\% & 5071 & 169.16\% & 4135 & 119.48\% & 4135 & 119.48\%\\
+ &  &  & $f_B$  & 4726.74 & 139159.32\% & 4726.74 & 139159.32\% & 5034.82 & 148235.98\% & 4726.74 & 139159.32\% & 4726.74 & 139159.32\%\\
+\bottomrule\end{tabular}}
 \end{table}
 
-表~\ref{tab:certified-grid-cn}每行给出一个第一阶段阈值$\bar g_A$下的总加工时间$f_A$，以及三个第二阶段阈值$\bar g_B$分别对应的工艺目标$f_B$。108种实例与阈值组合中，第一阶段的实际相对间隙为0至9.94\%，第二阶段为0至8.66\%。其中45种组合在交接时已满足第二阶段阈值，33种达到给定间隙后停机，另30种在固定结构下达到最优。第二阶段新增求解时间为0至5~s，初解构造、外部下界计算及第一阶段搜索用时另计。各组合的目标上下界和计时口径见补充材料。
-
-在固定$\bar g_B$并逐步收紧$\bar g_A$时，十二例中有五例曾出现总加工时间缩短而工艺目标升高，即4片纯$2\times2$与8、16片的两类纯工艺（表~\ref{tab:certified-grid-cn}）。4片纯$2\times2$说明了这一代价的来源。在$\bar g_B=1\%$下，总加工时间由427缩至404~s，同配方四片产品的驻留由$(10,10,15,15)$变为$(7,7,15,15)$~s。LP3和LP4的产品各缩短3~s，LP1和LP2的产品仍各驻留15~s，极差因而扩大。增加的极差惩罚超过平均驻留的降幅，使工艺目标由25升至43等效秒。两份排程均无提前清洁。
-
-阈值轨迹还反映了搜索过程中对较差排程的替换。8片纯$2\times2$在$\bar g_B=1\%$时，先将两项目标同时降低；总加工时间从549进一步压至该基准的544~s时，工艺目标从39.87回升至86.87等效秒。16片混合工艺则在三个交接点上同时改善了总加工时间和工艺目标。由此，交接点之间的取舍取决于搜索到的配对与资源次序。判断一次工艺目标回升是否为缩短总加工时间的必然代价，还需要比较该总加工时间下所有结构能够达到的最低工艺目标。
-
-对常规卸片的16片实例，纯$4\times1$的总加工时间下界来自24类腔室占位与周期数模式的穷举，为828~s。纯$2\times2$的产品路线投影给出805~s。等量混合工艺的35类候选模式在809~s内均不可行。各动作时长与最小时差均为整秒。固定动作次序后，将所有时刻同时向下取整仍满足时序约束，因此小于810~s的连续时间解必对应一个至多809~s的整数时间解。因此该例的下界为810~s。完整排程的产品回片事件分别给出相同的整数秒上界，故这三例第一阶段的最优总加工时间分别为828、805、810~s。纯$2\times2$的805~s交接解同时满足$1\%$和$0.01\%$两档总加工时间阈值，继续收紧阈值交付相同结构。对十二例按总加工时间优先选择阈值时，将每例两项目标分别除以该例九组结果中的相应最小值，最小值为零时以1~s为除数。各实例等权，依次最小化归一化总加工时间均值和归一化工艺目标均值，均值保留六位小数，并列时取较宽阈值。当$\bar g_A=0.01\%$时，归一化总加工时间均值最低，为1.000000。此时$\bar g_B=1\%$和$0.01\%$均取得最低归一化工艺目标均值1.342529，故取较宽的$1\%$。这组阈值体现总加工时间优先的目标偏好，选择时未将计算用时作为指标。
-
-\FloatBarrier
-\subsection{两阶段求解结果与Pareto权衡}
+\subsection{字典序优化与算法比较}
 \label{sec:stage2-validation-cn}
 
-表~\ref{tab:matched-objectives-cn}比较等量混合工艺下的三类排程：仅优化$f_A$所得排程、达到最低$f_B$的代表性排程，以及RL-DMCT两阶段求解所得排程。“最低$f_B$排程”一列为各配置选取一份达到常规卸片工艺目标下界的可行排程，其$f_A$为该排程的实际总加工时间，同分排程可以有不同的总加工时间。仅优化$f_A$和两阶段方案使用相同的三个求解种子，按种子配对并报告均值。16片的三个种子均以同配置可行解池中总加工时间最短的已验证排程为初解，共用常规卸片下该配置的总加工时间下界。初解已满足总加工时间阈值时直接交接。第二阶段继承第一阶段的交接结构和总加工时间上界。两阶段的相对间隙阈值均取$1\%$，$f_A$以秒计，$f_B$以等效秒计。
+为考察在给定工期下进一步降低工艺代价的效果，将顺序SCIP与RL-DMCT同两种单目标排程进行比较。单目标求解从相应的可行离散结构出发，重新优化动作时刻，仅按指定目标选解，并以同一排程评价另一目标。
+顺序SCIP与RL-DMCT均以同一份已达到工期间隙阈值的工期单目标排程作为第二阶段的起始排程，第二阶段的求解预算均为18~s。顺序SCIP一次开放实例允许的全部决策，RL-DMCT先调整同步取放与动作时刻，再依次开放搬运次序和其余离散决策，每层分配6~s。表~\ref{tab:matched-objectives-cn}中的第二阶段用时为该阶段各次调用SCIP求解的累计时间。若第二阶段的起始排程已满足工艺间隙阈值，该用时为零。
 
-\begin{table}[!htbp]\centering\small
-\caption{常规卸片下混合工艺的单目标与RL-DMCT结果}
-\label{tab:matched-objectives-cn}
-\setlength{\tabcolsep}{3.3pt}
-\begin{tabular}{@{}*{8}{c}@{}}\toprule
-\multirow{2}{*}{片数} & \multirow{2}{*}{$H$} & \multicolumn{2}{c}{仅优化$f_A$} & \multicolumn{2}{c}{最低$f_B$排程} & \multicolumn{2}{c}{RL-DMCT}\\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
- & & $f_A$ & $f_B$ & $f_A$ & $f_B$ & $f_A$ & $f_B$\\\midrule
-2 & 3 & 324 & 5 & 324 & 3.5000 & 324 & 5\\
-4 & 3 & 397 & 5.5 & 417 & 3.4688 & 397 & 3.5\\
-4 & 10 & 397 & 5.5 & 417 & 3.4688 & 397 & 3.5\\
-8 & 3 & 553 & 153.042 & 553.75 & 3.4688 & 553 & 80.75\\
-8 & 10 & 553 & 74.25 & 576.625 & 3.4297 & 553 & 53.042\\
-16 & 3 & 1231 & 4073.875 & 2264.0625 & 3.4512 & 1231 & 553.75\\
-16 & 10 & 810 & 2681 & 1446.125 & 3.4043 & 810 & 934.5\\
-\bottomrule\end{tabular}\end{table}
-
-\paragraph{两阶段优化的双目标收益}
-表~\ref{tab:matched-objectives-cn}中，除2片实例外，其余六种配置均在保持第一阶段总加工时间的同时降低了工艺目标均值。16片混合、$H=10$时，总加工时间保持810~s，工艺目标由2681降至934.5等效秒，降低65.14\%；这表明第二阶段可利用既定时间上界内的时序调整，缩短平均驻留并改善加工节奏稳定性。
-
-\paragraph{相同总加工时间下的结构选择}
-表~\ref{tab:matched-objectives-cn}中，2片实例的两阶段排程总加工时间为324~s，工艺目标为5等效秒，已知相同总加工时间排程可达3.5。8片实例总加工时间为553~s时，$H=3,10$两种配置的两阶段工艺目标均值分别为80.75和53.042，另行跨结构搜索得到的相同总加工时间排程均可达3.75，绝对差分别为77.00和49.292等效秒。16片、$H=10$时，810~s总加工时间下的两阶段均值934.5与跨结构搜索所得排程的457.625相差476.875等效秒。若须按常规次序在810~s内回片，可选用这份工艺目标较低的排程。上述差值比较三个种子的均值与单份可行排程的工艺目标，反映换结构后的改善余量。第二阶段间隙只衡量既定结构内还可改善多少。
-
-16片的总加工时间差异也可由周期容量解释。$H=3$时，两腔在首次清洁前共可提供六个生产周期。八片$4\times1$产品至少需要两个周期，八片$2\times2$产品即便排成一条连续长链也至少需要五个周期，因而必须在批内清洁后继续生产。常规卸片下该实例的最短总加工时间介于1219与1231~s之间。$H=10$时，同样的产品组合可在810~s完成全部产品的回片。对两份交接排程分别固定总加工时间和资源次序后，第二阶段均通过缩短平均驻留和减小同配方极差改善了工艺目标。
-
-\paragraph{在相同总加工时间内开放资源次序}
-为考察哪些离散决策会影响工艺目标，在相同总加工时间上界下比较三种搜索范围。对两个等量混合实例分别固定324和397~s的总加工时间上界（容差$2\times10^{-6}$~s）。每例三种搜索均从相同的常规卸片排程出发，共用同一候选域和40~s求解预算。2片和4片分别保留5、7个候选PW对，每腔均保留2个周期。仅调整同步选择和时刻时，最优工艺目标分别为5和3.5等效秒。保留配对、分腔与周期占位，开放搬运次序和哪一对先取出后，分别在3和10~s内找到工艺目标为3的排程。两例均达到命题1的工艺目标下界。
-
-进一步同时开放配对、分腔与周期后，两个实例均用满40~s，分别交付5和3.5等效秒，对偶下界均为3。可行域放宽后，小范围开放时找到的排程依然可行；在相同的起点和预算下，更大的搜索空间使求解器未能再次找到它。这组对照说明固定次序会损失可达到的工艺目标，也说明有选择地开放次序在本例比一次放开全部决策更有效。
-
-\paragraph{常规卸片下的Pareto权衡}
-设$m=N_\psi>0$片链式产品分为$s$条链，链末共有$k$片产品。污染度阈值$H$使每条链在末对之前至多容纳$2(H-2)$片产品，且$s\le k$，故$m\le2(H-2)s+k\le(2H-3)k$，从而$k\ge k_0=\lceil m/(2H-3)\rceil$。常规卸片下，链末产品至少驻留7~s，其余同配方产品至少驻留$7-D_{\rm res}$。令$a=(m-k_0)/N$，由平方配方及$E\ge0$得（时长以秒计）
+实验通过七个小规模实例进行对比，每个实例均有$m=N/2$片链式产品。在前侧先卸的条件下，链末链式产品的非加工驻留至少为7~s，非链末链式产品至少为6~s。
+每条链至多接收$H-1$个产品对，每对含一或两片链式产品。据此枚举各链可接收的片数，得到链末产品片数的下界$t$。对A3、B3、B6、C3、C6、D3
+和D6，$t$依次为1、1、1、2、1、3和1。令$a=(m-t)/N$，以秒为时间单位，同配方最大驻留极差记为$d$，非链末链式产品的驻留至少为$\max(6,7-d)$。
+由式~\eqref{eq:secondary-objective-cn}可得
 \[
-\bar r+aD_{\rm res}\ge\frac{7m}{N},
-\qquad
-f_B\ge\frac{7m}{N}-\frac{\delta a^2}{2}.
+ f_B \ge 3.5-a\min(d,1)+d^2/2 \ge 3.5-a^2/2 .
 \]
-16片等量混合在$H=3,10$下分别有排程达到该界3.451171875和3.404296875等效秒。
+中间表达式在$d=a$时取最小值，右端即为表~\ref{tab:matched-objectives-cn}采用的工艺目标全域下界，得到表~\ref{tab:matched-objectives-cn}：
 
-图~\ref{fig:frontier-eight-cn}从4、8、16片实例的常规卸片前沿中各选取两个连续区段。4片纯链式和16片混合实例分别考察70和173个总加工时间上限。4片纯链式、8片混合以及16片混合在810至811~s的区段另有常规卸片下界用于比较；16片的其余区段按已核验排程之间的支配关系筛选。4片纯链式的三段分别对应$j=1,2,3$片产品在链末之前退出：链末产品驻留7~s，其余产品的驻留同步接近7~s，故$f_B=7-jD_{\rm res}/4+D_{\rm res}^2/2$。
+\begin{table}[pos=htbp]
+\centering\small
+\caption{小规模实例的字典序优化与算法比较}
+\label{tab:matched-objectives-cn}
+\setlength{\tabcolsep}{1.8pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}*{6}{c}@{}}\toprule
+实例 & 方法 & $f_A$ & $f_B$ & $(g_A^{\rm ref},g_B^{\rm ref})$ & 第二阶段用时\\\midrule
+\multirow[c]{4}{*}{A3} & 仅$f_A$ & 324 & 5 & $(0\%,42.86\%)$ & —\\
+& 仅$f_B$ & 543 & 3.5 & $(67.59\%,0\%)$ & —\\
+& 顺序SCIP & 324 & 5 & $(0\%,42.86\%)$ & 17.58\\
+& RL-DMCT & 324 & 3.5 & $(0\%,0\%)$ & 1.30\\
+\addlinespace[2pt]
+\multirow[c]{4}{*}{B3} & 仅$f_A$ & 397 & 3.5 & $(0\%,0.9\%)$ & —\\
+& 仅$f_B$ & 1331.33 & 3.47 & $(235.35\%,0\%)$ & —\\
+& 顺序SCIP & 397 & 3.5 & $(0\%,0.9\%)$ & 0.00\\
+& RL-DMCT & 397 & 3.5 & $(0\%,0.9\%)$ & 0.00\\
+\addlinespace[2pt]
+\multirow[c]{4}{*}{B6} & 仅$f_A$ & 397 & 3.5 & $(0\%,0.9\%)$ & —\\
+& 仅$f_B$ & 1005.59 & 3.47 & $(153.3\%,0\%)$ & —\\
+& 顺序SCIP & 397 & 3.5 & $(0\%,0.9\%)$ & 0.00\\
+& RL-DMCT & 397 & 3.5 & $(0\%,0.9\%)$ & 0.00\\
+\addlinespace[2pt]
+\multirow[c]{4}{*}{C3} & 仅$f_A$ & 553 & 172.75 & $(0\%,4880.18\%)$ & —\\
+& 仅$f_B$ & 710.14 & 3.47 & $(28.42\%,0\%)$ & —\\
+& 顺序SCIP & 553 & 172.75 & $(0\%,4880.18\%)$ & 17.33\\
+& RL-DMCT & 553 & 122.37 & $(0\%,3427.93\%)$ & 11.86\\
+\addlinespace[2pt]
+\multirow[c]{4}{*}{C6} & 仅$f_A$ & 553 & 11.75 & $(0\%,242.6\%)$ & —\\
+& 仅$f_B$ & 1252.62 & 3.43 & $(126.51\%,0\%)$ & —\\
+& 顺序SCIP & 553 & 11.75 & $(0\%,242.6\%)$ & 17.66\\
+& RL-DMCT & 553 & 11.75 & $(0\%,242.6\%)$ & 7.73\\
+\addlinespace[2pt]
+\multirow[c]{4}{*}{D3} & 仅$f_A$ & 1231 & 735.13 & $(0.98\%,21200.74\%)$ & —\\
+& 仅$f_B$ & 3792.87 & 3.45 & $(211.15\%,0\%)$ & —\\
+& 顺序SCIP & 1231 & 735.13 & $(0.98\%,21200.74\%)$ & 17.64\\
+& RL-DMCT & 1231 & 553.75 & $(0.98\%,15945.27\%)$ & 11.78\\
+\addlinespace[2pt]
+\multirow[c]{4}{*}{D6} & 仅$f_A$ & 810 & 980.25 & $(0\%,28694.49\%)$ & —\\
+& 仅$f_B$ & 2070.51 & 3.4 & $(155.62\%,0\%)$ & —\\
+& 顺序SCIP & 810 & 980.25 & $(0\%,28694.49\%)$ & 17.51\\
+& RL-DMCT & 810 & 934.5 & $(0\%,27350.6\%)$ & 12.09\\
+\bottomrule\end{tabular}}
 
-8片等量混合在$H=3,10$下均有如下排程族：
-\begin{equation}
-\begin{aligned}
-(f_A,f_B)&=(553+t,\;3.75-0.75t+0.5t^2),\\
-&\qquad 0\le t\le0.75 .
-\end{aligned}
-\label{eq:frontier-eight-cn}
-\end{equation}
-四片并行产品的驻留为零，四片链式产品的驻留为$6+t,6+t,7,7$~s，且$E=0$。随$t$增加，极差由1降至0.25~s，工艺目标由3.75降至3.46875；若允许先取出产品，$(552,3)$支配整段曲线，说明这部分权衡来自常规卸片次序。$H=10$时，更长的链还可在576.625~s达到3.4296875等效秒。
-
-16片、$H=10$的实例在810~s总加工时间下可达到457.625等效秒。令$t=f_A-810$，同一离散结构上可连续实现
-\begin{equation}
-\begin{aligned}
-f_B&=7.625-0.125t+\frac{(30-t)^2}{2},\\
-&\qquad 0\le t\le2 .
-\end{aligned}
-\label{eq:frontier-sixteen-cn}
-\end{equation}
-当总加工时间从810延至812~s而配对及资源次序保持固定时，平均驻留为$7.625-0.125t$，同配方驻留极差为$30-t$。810至811~s区间有下界证明。811至812~s之间的可行区段按已知排程筛选。到812~s时，另一资源次序可将极差降至15~s，原曲线在该处的端点受到支配。若优先取得常规卸片下的最低工艺目标3.404296875，再在同分排程中缩短总加工时间，可采用987.125~s的排程，比表~\ref{tab:matched-objectives-cn}所列同分排程提前459~s。
-
-\begin{figure}[!htbp]\centering
-\includegraphics[width=90mm]{figures_current/tradeoffs.pdf}
-\caption{常规卸片下总加工时间与工艺目标的已知非支配前沿（连续区段）。实心圆表示已求得的排程，空心圆表示该端点不属于所示区段。}
-\label{fig:frontier-eight-cn}
-\end{figure}
-
-\FloatBarrier
-\subsection{RL-DMCT组件与工艺目标参数}
-\label{sec:algorithm-contribution-cn}
-
-\paragraph{结构化初始解与选割模块扩展}
-在4片、$H=10$的混合实例上，以采用SPBS与RL-DMCT-S的完整算法RL-DMCT为参照，分别关闭候选割重排、移除初解分层改进，或将选割模块替换为HEM及SCIP默认策略。除移除分层改进的配置外，各方法共用相同的分层初始解和两阶段流程；移除分层改进时保留基础可行初解与RL-DMCT-S。由此比较结构化初始解、角色感知重排及不同选割策略对有限预算排程质量的作用。学习策略使用固定的网络权重，所有配置均在CPU上以单线程求解。每个种子以RL-DMCT在两个$1\%$阈值下取得的目标对为参照，以其累计用时为该种子的共同预算。对照在首次同时达到两项参照值时停止，否则取截止时获得的最短总加工时间及相同总加工时间下的最低工艺目标。表~\ref{tab:mixed-ablation-cn}中，$f_A$与$f_B$均以三个求解种子的均值$\,\pm\,$样本标准差表示。
-
-\begin{table}[!htbp]\centering\small
-\caption{4片混合实例在配对预算下的算法比较}
-\label{tab:mixed-ablation-cn}
-\setlength{\tabcolsep}{2.3pt}
-\begin{tabular}{@{}*{5}{c}@{}}\toprule
-算法配置 & $f_A$（s） & $f_B$（等效s） & 用时（s） & 选割轮数\\\midrule
-RL-DMCT & $398.00\pm1.73$ & $7.83\pm4.48$ & 2092.13 & 2494.33\\
-关闭重排 & $403.67\pm4.04$ & $9.50\pm2.60$ & 1728.81 & 1070.33\\
-移除分层改进 & $406.33\pm5.51$ & $10.83\pm4.62$ & 1379.76 & 368.67\\\midrule
-HEM & $403.00\pm3.00$ & $32.17\pm41.97$ & 2088.77 & 1299.33\\
-SCIP默认 & $405.00\pm1.73$ & $11.17\pm0.29$ & 2092.13 & 844.67\\
-\bottomrule\end{tabular}
 \end{table}
 
-相同种子和预算下，移除任一组件后，三个种子的总加工时间均长于RL-DMCT。在沿用同一网络参数的条件下，关闭重排使平均总加工时间增加5.67~s。RL-DMCT与HEM的平均总加工时间相差5.00~s，这项比较同时涉及特征、网络参数与候选割重排。工艺目标在种子之间的变化还取决于排程保留了多大的片间差异。HEM在种子1的平均驻留仅为8.5~s，但12~s的极差使平方项达到72等效秒。种子3的四种对照则都降低了工艺目标，同时推迟了末片产品回片。12次配对对照均未在预算内同时达到RL-DMCT的两个目标。部分对照已满足自身停机条件而提前结束，实际用时计入分层初解改进和已执行阶段的求解时间。
+仅优化工艺目标时，各例排程均达到该目标的全域下界，但工期均晚于相应的工期单目标排程。仅优化工期时，除D3外，各例均达到最短工期。
+D3在开放全部离散决策继续求解300~s后仍有工期间隙，时限仍是其主要影响因素。两种字典序方法均保持了第二阶段起始排程的工期。顺序SCIP所得工艺代价与起始排程相同，RL-DMCT在部分实例上进一步降低了工艺代价，其余实例与顺序SCIP持平。A3的两份单目标排程各自只达到一项下界，而
+分层搜索在最短工期下也达到了工艺目标的全域下界。可见，在工期同样短的可行排程中，逐层开放决策有助于在有限预算内找到工艺代价较低
+的排程。
 
-RL-DMCT的三个交接结构内，每种配方各占一个产品对，同配方驻留极差恒为零。三次第二阶段均保留了交接工艺目标。因此，这组消融所观察到的排程差异已在第一阶段形成。选割轮数记录求解器调用策略的次数；各策略访问的搜索节点不同，每轮对下界的贡献也可能不同。
-
-\paragraph{预定预算和共同总加工时间目标}
-在常规卸片规则下，另比较五个预先选定的2片配置，涵盖单口与跨口供片、两种工艺及其混合。各配置将60~s分为初始化12~s和第一阶段搜索48~s。RL-DMCT和HEM各取3个训练种子、3个求解种子交叉组合，默认SCIP对每个求解种子运行一次。同一求解种子的三种方法共用相同初解。45组RL-DMCT与HEM的配对总加工时间全部相等，同求解种子的SCIP也达到相同总加工时间。RL-DMCT与HEM分别实际选割1378和1350轮。在这组使用GPU推理的历史运行中，累计网络推理分别用时37.81和28.33~s。
-
-对单口纯链式加工的另一种配置（$H=2,D=4$），将共同预算增至300~s，RL-DMCT、HEM和SCIP分别取得平均总加工时间336.00、336.89和337.00~s。RL-DMCT相对HEM有2胜、6平、1负。为比较达标时间，取三种方法在该配置观测到的最短总加工时间331~s为事后共同目标。RL-DMCT在9次运行中有1次于283.812~s达到，HEM的9次和默认SCIP的3次均未达到。相比之下，60~s组的一种跨口混合配置以494~s为共同目标时，三法分别有6/9、6/9和2/3次达到，成功运行的达标时间中位数均为1.031~s，发生在共享初始化阶段。
-
-另取跨口纯链式、跨口混合、单口混合三种配置，将同一初解交给默认SCIP、纯确定性角色重排和带重排的冻结网络，以同一求解种子在CPU上各搜索30~s。确定性版本按固定比例选割，以割质量和角色覆盖重排。三种方法在每种配置均触发选割，三组最终总加工时间依次均为344、509和519~s。16片受限模型的另三次RL-DMCT运行在210~s第一阶段预算内均未触发选割，初解总加工时间为1688~s。综合这些对照，RL-DMCT在表~\ref{tab:mixed-ablation-cn}的4片实例上取得较短总加工时间，而在预定预算下与HEM的比较以持平为主。现有结果未显示稳定的跨实例选割优势。
-
-\paragraph{配对与分腔的搜索范围}
-另用16片等量混合工艺考察扩大离散搜索范围是否改善交接排程。四个端口依次供片5、3、3、5片，前两个端口供应$4\times1$产品，后两个供应$2\times2$产品，取$H=6$、$D=8$。三个策略共用分层初始解、训练种子1的选割策略、32个候选PW对和每腔7个候选周期。固定结构时优化搬运次序、两片晶圆是否同步取出或放入以及各动作的起止时刻；开放结构时同时允许重新配对、分腔和选择周期。三种配置的第一阶段预算均为210~s，其中先固定后开放的策略分别分配60和150~s。第二阶段预算均为30~s。 32对和7个周期是三种策略共用的受限候选域，其结果用于比较该域内的搜索方式。
-
-在每个种子下，三种搜索方式均交付同一份排程，总加工时间为1688~s。改善来自给定总加工时间内的重新定时。两个种子在交接结构内将同配方极差压至3~s，另一种子的最优定时仍保留19~s极差，仅极差平方项便由前两者的4.5升至180.5等效秒。在本例的搜索预算内，开放配对和分腔没有产生更好的交接结构，三个策略的差异因此小于种子之间的差异。
-
-\paragraph{驻留极差的平方权重}
-时间尺度$\delta$决定均衡驻留的相对价值。在式~\eqref{eq:frontier-eight-cn}对应的排程族上，目标为$3.25+t/4+(1-t)^2/(2\delta)$。每延长1~s总加工时间，平均驻留增加0.25~s，缩小极差的边际收益为$D_{\rm res}/\delta$。该结构允许将$t$延至1~s；沿此结构令导数为零，$\delta$从0.5增至2~s时，最优$t$从0.875降至0.5，总加工时间从553.875降至553.5~s，平均驻留从3.46875降至3.375~s，极差从0.125增至0.5~s。
-
-\paragraph{腔室污染度项的权重}
-在18种配置的515份可行排程中，110份排程至少有一次清洁发生在达到污染度阈值之前。分别取$\gamma=0,0.5,1,2$~s/周期重新计分，在配置内先选工艺目标最低者，再以较短总加工时间破同分。2片混合实例中，零权重下有23份总加工时间为324~s的并列排程，$E$可为0、3、4或7；三个正权重均只保留14份$E=0$的排程。其余17种配置的入选集合相同。该比较说明腔室污染度项能够区分驻留相同的排程。
-
-进一步在2片混合实例（$H=5$）上比较无清洁和提前清洁两次的两种常规卸片结构。对每种结构和每档权重，限定总加工时间不超过324~s，先优化同步选择和动作时刻以最小化工艺目标，再在该结构的最低工艺目标下最小化全部晶圆归还时刻，即末片产品回片与末片辅助片归还两者中的较晚时刻。八次工艺优化均取得相等上下界。无清洁结构在四档权重下均为3.5等效秒。两次提前清洁的污染度阈值差额之和为7，取$\gamma=0,0.5,1,2$时，工艺目标分别为3.5、7、10.5和17.5等效秒。仅按工艺目标比较，两种结构在零权重下并列，三个正权重均使无清洁结构优先。若在两种结构间也以全部晶圆归还时刻破同分，则零权重下同样选中无清洁结构，因其最早归还时刻为324~s，而两次清洁结构为1323~s。取$\gamma=1$时，后者在CH2的296至796~s和CH3的811至1311~s执行清洁。两种结构的末片产品均于324~s完成回片，辅助片峰值均为8片，累计借用分别为8次和16次。此比较的最优性限于上述两种结构。
-
-\FloatBarrier
-
-\subsection{批量、腔内驻留与设备释放}
+\subsection{清洁阈值、资源使用与驻留代价}
 \label{sec:coverage-scale-cn}
 
-\paragraph{辅助片库存、清洁阈值与大批量排程的构造}
-表~\ref{tab:scale-review-cn}用同一25片批次分别考察辅助片库存$D$和清洁阈值$H$对排程的影响，再用50和75片混合批次考察较大批量下构造排程与确定动作时刻的计算量。依任务出片顺序将至多四片产品组成一组，每步保留四个候选安排。确定配对、分腔和资源次序后，以线性规划最小化该次序下的总加工时间，并由事件时刻计算驻留与清洁指标。各配置均采用单线程求解。
+为了分析第二目标各惩罚项的作用，对工艺目标进行分解，分别对比平均非加工驻留、同配方驻留极差的平方项和提前清洁损失三部分。按批量
+配对比较两档清洁阈值下的大规模混合排程，同组的产品构成与辅助片库存相同，得到表~\ref{tab:scale-review-cn}：
 
-\begin{table}[!htbp]\centering\small
-\caption{不同批量和工艺参数下的构造与固定次序定时}
+\begin{table}[pos=htbp]\centering\footnotesize
+\caption{不同清洁阈值下大规模混合排程的资源使用与目标分解}
 \label{tab:scale-review-cn}
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}*{12}{c}@{}}\toprule
-$N_\zeta+N_\psi$ & $H$ & $D$ & 清洁次数 & $E$ & $f_A$（s） & $\bar r$（s） & $D_{\rm res}$（s） & LP变量 & LP约束 & 构造（s） & 求解（s）\\\midrule
-$12+13$ & 3 & 4 & 4 & 2 & 4143 & 34.92 & 100 & 376 & 2852 & 0.097 & 0.026\\
-$12+13$ & 3 & 8 & 5 & 3 & 2988 & 33.64 & 100 & 391 & 2967 & 0.096 & 0.013\\
-$12+13$ & 6 & 4 & 1 & 2 & 3361 & 34.28 & 100 & 331 & 2537 & 0.093 & 0.011\\
-$17+33$ & 6 & 6 & 4 & 1 & 6815 & 30.06 & 100 & 716 & 5660 & 0.348 & 0.027\\
-$37+38$ & 3 & 8 & 13 & 2 & 9084 & 36.61 & 100 & 1108 & 8624 & 0.702 & 0.042\\
-\bottomrule\end{tabular}
+\setlength{\tabcolsep}{2pt}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}*{10}{c}@{}}\toprule
+实例 & $N_\zeta+N_\psi$ & $H$ & \tableheadlines{生产}{周期} & \tableheadlines{清洁}{次数} & $E$ & $\bar r$ & $D_{\rm res}$ & $f_A$ & $f_B$\\\midrule
+E3 & 25+25 & 3 & 27 & 9 & 2 & 10.56 & 27 & 5270 & 377.06\\
+E6 & 25+25 & 10 & 27 & 1 & 1 & 8.04 & 12 & 3966 & 81.04\\
+F3 & 37+38 & 3 & 39 & 13 & 2 & 12.53 & 13 & 7341.91 & 99.03\\
+F6 & 37+38 & 10 & 39 & 3 & 5 & 8.35 & 17 & 6204 & 157.85\\
+G3 & 50+50 & 3 & 51 & 17 & 2 & 10.2 & 41 & 10017 & 852.7\\
+G6 & 50+50 & 10 & 51 & 4 & 3 & 8.26 & 14 & 7942 & 109.26\\
+\bottomrule\end{tabular}}
+\par\smallskip
 \end{table}
-在25片批次、$H=3$时，将辅助片库存从4片增至8片，末片回片由4143提前至2988~s，缩短1155~s（27.88\%），尽管清洁由4次增至5次。可见单凭清洁次数无法判断该批次的完工时间。保持4片辅助片，将$H$从3提高至6，清洁由4次减至1次，总加工时间缩短782~s（18.88\%）。在75片实例中，构造资源次序用时0.702~s，随后求得该次序下的最短总加工时间用时0.042~s。五份排程的同配方驻留极差均达100~s，表明在这些实例中，仅按总加工时间确定动作时刻仍留下较大的片间驻留差异。
 
-\paragraph{资源时序与设备释放}
-四个装载端口共同供片，配对后的晶圆共享两腔和真空机械手。4片纯$4\times1$实例取$H=10$，16片纯$4\times1$及75片混合工艺实例取$H=3$，三例均有8片辅助片。
+对同一批量，放宽清洁阈值后生产周期数保持不变，清洁次数减少，工期随之缩短。三个批量的平均非加工驻留均有所下降，但工艺代价的变化主要
+取决于同配方驻留极差。50片和100片排程的极差缩小，工艺代价随之下降，75片排程的极差反而扩大，仅平方惩罚的增量就已超过平均驻留的降幅，
+提前清洁损失也有所上升。因此，减少清洁有利于缩短这组排程的工期，却未必能使同配方晶圆的驻留时间更一致。工艺目标的重点项在于驻留极差，
+驻留极差越小，加工节奏越稳定，越符合工艺要求，与预期相符。
 
-\begin{figure}[!htbp]\centering
-\includegraphics[width=\linewidth]{figures_current/fig_schedule_n4_square_cn.pdf}
-\caption{4片纯$4\times1$工艺中辅助片补位与产品回片的资源时序}
+\subsection{不同批量的晶圆级排程}
+\label{sec:gantt-schedules-cn}
+
+最后，通过对三种不同规模的大小批量实例晶圆级解码，显示满片约束下的具体排程以及不同的腔室占用方式。4片排程中，每个腔室先装入一对辅
+助片，再装入一对产品片。辅助片补足了四个工位，加工结束后先行卸出产品片，使各产品片的非加工驻留均为零，如图~\ref{fig:small-optimal-gantt-cn}。
+
+\begin{figure}[pos=H]\centering
+\includegraphics[width=\linewidth]{fig_schedule_n4_square_cn.pdf}
+\caption{4片纯$4\times1$工艺的资源时序}
 \label{fig:small-optimal-gantt-cn}
 \end{figure}
 
-四个端口各供一片产品，两个产品对分送两腔，使两个180~s的工艺加工周期部分重叠（图~\ref{fig:small-optimal-gantt-cn}）。两腔都先放入辅助片对，再放入产品对，加工结束时先取出产品对。因此，四片产品的非加工驻留均为零，工艺目标从原装卸次序下的45等效秒降至零，末片回片时间仍为397~s。CH3剩余的两段3~s等待均发生在仅有辅助片留在腔内时。
+16片排程中，产品片已能填满每个生产周期。在既定的机械手服务次序下调整取放时刻，缩短了两腔相邻生产周期之间的空置时间，末片产品也随之
+提前回片，如图~\ref{fig:current-defaults-gantt-cn}。
 
-\begin{figure}[!htbp]\centering
-\includegraphics[width=\linewidth]{figures_current/fig_schedule_n16_square_cn.pdf}
-\caption{16片纯$4\times1$工艺中两腔各执行两个生产周期的资源时序}
+\begin{figure}[pos=H]\centering
+\includegraphics[width=\linewidth]{fig_schedule_n16_square_cn.pdf}
+\caption{16片纯$4\times1$工艺的资源时序}
 \label{fig:current-defaults-gantt-cn}
 \end{figure}
 
-16片产品组成四个满载的工艺加工周期，两腔各执行两次（图~\ref{fig:current-defaults-gantt-cn}）。调整机械手的服务次序后，CH2和CH3在两个周期之间的空腔时间分别由133和122~s缩短至103和101~s，末片回片时间由920缩短至896~s。产品的平均非加工驻留仍为6~s，极差仍为12~s，对应的工艺目标为78等效秒。末片回片后，装载锁还需复位，设备于914~s释放。
+75片混合排程则展示了批次工期与设备占用结束时刻的区别，如图~\ref{fig:scale75-mixed-cn}。
+末片产品回片时批次已经完工，腔室清洁和辅助片归还仍在进行。两类收尾动作完成后，设备得以释放。
 
-\begin{figure}[!htbp]\centering
-\includegraphics[width=\linewidth]{figures_current/fig_schedule_n75_square_cn.pdf}
-\caption{75片混合工艺中生产、清洁与设备释放的资源时序}
+\begin{figure}[pos=H]\centering
+\includegraphics[width=\linewidth]{fig_schedule_n75_square_cn.pdf}
+\caption{75片混合工艺的资源时序}
 \label{fig:scale75-mixed-cn}
 \end{figure}
 
-图~\ref{fig:scale75-mixed-cn}与表~\ref{tab:scale-review-cn}末行均为37片$4\times1$、38片$2\times2$的混合批次。两例在LP1至LP4上的并行产品数均为$(10,9,9,9)$，链式产品数在表中为$(10,10,9,9)$，在图中为$(9,10,10,9)$。表中的9084~s是构造方法在其资源次序下取得的最短总加工时间。对图中的供片配置，保留原排程的产品配对、分腔以及各腔的生产与清洁次序，在局部时间窗内调整搬运次序和动作时刻，使两腔有片但无动作的等待合计由840降至609~s。两腔在相邻作业之间完全空置的时间合计仍为731~s。CH2最长的一段空腔时间由253缩至249~s，CH3由188缩至163~s。
-
-两腔共执行39个生产周期和13次清洁，每次清洁前均已完成三个生产周期，故$E=0$。调整搬运次序后，平均非加工驻留由13降至12.85~s，同配方驻留极差由64降至53~s，工艺目标由2061降至1417.35等效秒。末片回片时间由6053缩短至6050~s。末端清洁和辅助片归还将设备释放推迟至6533~s。按回片时间计算，产品产出率为44.63片/小时。若下一批须等待设备释放，则按整批占用时间计为41.33片/小时。
-
-该75片排程满足完整常规卸片模型的约束。按414个候选PW对、每腔226个候选周期计，模型含6\,764\,011个变量和24\,271\,470行约束。
-
 \FloatBarrier
-\section{结论}
+\section{结论与展望}
 \label{sec:conclusion-cn}
 
-本文针对满片加工约束下双源混流旋转腔组合设备的有限批次调度，建立了总加工时间与工艺目标的双目标联合模型，将产品配对、分腔、链式连续加工、辅助片复用、腔室污染度及清洁搬运纳入同一决策框架。基于任务与PW对的编码连接来源库存、加工位置和实际晶圆身份，结构化构造与SPBS分层改进提供初始可行排程，任务映射解码将优化结果恢复为保留资源指派和动作时刻的晶圆级排程。
+本文研究满片加工约束下双源混流旋转腔组合设备的有限批次调度问题。产品片与实体辅助片共用腔室和搬运资源，批次工期与晶圆的非加工驻留均受装卸次序影响。本文建立了以工期为第一目标、工艺代价为第二目标的联合调度模型，并提出结合结构化初解、学习选割和字典序两阶段搜索的RL-DMCT算法。计算实验得到以下结论。\par
 
-双目标分析表明，末端卸片次序会改变总加工时间与驻留之间的权衡。结合链式产品6~s的驻留下界与总加工时间下界，所考察的2、4、8片等量混合实例分别在324、397和552~s达到工艺目标3等效秒，完整Pareto前沿均为单点。常规卸片下的已知非支配连续区段展示了时序调整形成的目标取舍，其中8片实例的曲线被允许产品优先卸片的$(552,3)$支配，说明合法的末端次序调整可以同时改善两个目标。
+\begin{enumerate}[label=(\arabic*),leftmargin=*,itemsep=2pt,topsep=3pt]
+\item 以PW对描述腔室占位，可以在同一模型中协调产品配对、链式连续加工、辅助片复用与清洁。小批量排程的逐片回放验证了辅助片补足工位、加工后先行卸出产品片的动作次序。大批量混合排程中，放宽清洁阈值减少了清洁次数并缩短了工期，但在同配方晶圆驻留极差扩大的实例上，工艺代价反而上升。
+\item 从任务库存构造初始排程后，SPBS保留产品配对与分腔结果，逐层调整动作时刻、资源次序和周期占位。在D6和E6的配对消融中，使用改进初解的配置比采用基础初解的配置工期更短、工艺代价更低。第一阶段用尽算法总预算时，共用改进初解的各选割策略取得相同的目标对，这两个实例的终点差异来自初解改进。
+\item 基于HEM构建的RL-DMCT-S将变量角色特征引入选割策略，并对候选割重排。在B6的各个配对种子上，完整算法均比关闭重排时取得更短的工期。两种字典序方法以同一排程开始第二阶段时，RL-DMCT在保持工期的条件下逐层开放决策，所得工艺代价在部分混合实例上低于顺序SCIP，在其余实例上与之持平。
+\end{enumerate}
 
-所提出的RL-DMCT在已有HEM选割算法基础上扩展变量角色表示与候选割重排，并结合结构化初解和两阶段目标衔接，先搜索总加工时间，再在所得时间上界和交接结构内优化工艺目标。16片混合、$H=10$实例在总加工时间保持810~s时，工艺目标均值由仅优化总加工时间所得的2681降至两阶段求解的934.5等效秒，降低65.14\%。16片纯并行实例中，调整机械手服务次序使两腔更早开始第二个加工周期，末片回片提前24~s，同时保持了6~s的平均非加工驻留和12~s的同配方驻留极差。
-
-在4片混合实例的配对预算对照中，RL-DMCT的平均总加工时间为398~s、工艺目标为7.83等效秒，HEM对照分别为403~s和32.17等效秒。关闭候选割重排或移除初解分层改进后，平均总加工时间分别增至403.67和406.33~s，表明角色感知选割与结构化初始化均有助于该实例的排程搜索。五种2片配置的45组预定预算对照中，RL-DMCT与HEM取得相同总加工时间。Pareto前沿呈现目标权衡与支配关系，解码后的甘特图展示产品与辅助片的资源协同及等待分布，两者从目标值和资源时序两方面为排程质量提供证据。
+未来研究中，对于工期允许适度调整的批次，可研究批次工期与工艺代价之间的权衡，拓展到允许适度放宽工期的 Pareto 优化。针对大批量混合配方，可利用链式产品的连续占位和腔室清洁边界推导工艺代价下界，筛选有望改善驻留质量的局部排程，并在不同交付期限下评估放宽工期所能获得的工艺收益。
 
 \section*{经费资助}
 本研究未获得公共、商业或非营利资助机构的专项资助。
@@ -1050,11 +1001,88 @@ $37+38$ & 3 & 8 & 13 & 2 & 9084 & 36.61 & 100 & 1108 & 8624 & 0.702 & 0.042\\
 作者声明不存在可能影响本文工作的已知财务利益或个人关系。
 
 \section*{数据与研究材料可用性}
-补充数据提供108组阈值记录、训练日志和检查点标识。支持研究结论的其余数据将在论文发表后由通讯作者根据合理请求提供。
+本文的算例配置、阈值实验和逐种子排程指标列于文中。排程记录、训练记录和检查点可向通讯作者合理申请。
 
 \section*{生成式AI和AI辅助技术使用声明}
-作者使用OpenAI ChatGPT和Codex辅助语言编辑、中英翻译、相关文献查找、资料整理、LaTeX一致性检查、数值结果核对及实验可视化。作者对稿件、方法及结果承担责任。
+作者使用OpenAI ChatGPT和Codex辅助语言编辑、中英翻译、相关文献查找、资料整理、LaTeX一致性检查、数值结果核对及实验可视化。作者负责核对工具辅助处理的内容，并对稿件、方法及结果承担责任。
 
 \FloatBarrier
 \printbibliography[title={参考文献}]
+\begin{landscape}
+\appendix
+\renewcommand{\appendixname}{附录}
+\setcounter{table}{0}
+\renewcommand{\thetable}{\Alph{section}.\arabic{table}}
+\renewcommand{\theHtable}{appendix.\Alph{section}.\arabic{table}}
+\enlargethispage{36pt}
+\section{两阶段间隙阈值的比较结果}
+\label{app:threshold-grid-cn}
+
+\begin{table}[pos=H,width=\linewidth]
+\centering\footnotesize
+\caption{42个实例在九组间隙阈值下的目标对与最佳阈值}
+\label{tab:certified-grid-cn}
+\setlength{\tabcolsep}{1.65pt}
+\renewcommand{\arraystretch}{0.84}
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{%
+\begin{tabular}{@{}cccc*{9}{c}c@{}}\toprule
+\multirow[c]{2}{*}{实例} & \multirow[c]{2}{*}{片数} & \multirow[c]{2}{*}{$H$} & \multirow[c]{2}{*}{模式} &
+\multicolumn{9}{c}{间隙阈值 $(\bar g_A,\bar g_B)$ 下的目标值 $(f_A,f_B)$} &
+\multirow[c]{2}{*}{最佳阈值}\\
+\cmidrule(lr){5-13}
+& & & & $(10\%,10\%)$ & $(10\%,1\%)$ & $(10\%,0.01\%)$ & $(1\%,10\%)$ & $(1\%,1\%)$ & $(1\%,0.01\%)$ & $(0.01\%,10\%)$ & $(0.01\%,1\%)$ & $(0.01\%,0.01\%)$ & \\\midrule
+A1 & 2 & 3 & $4\times1$ & $(324,0)$ & $(324,0)$ & $(324,0)$ & $(324,0)$ & $(324,0)$ & $(324,0)$ & $(324,0)$ & $(324,0)$ & $(324,0)$ & $(10\%,10\%)$ \\
+A2 & 2 & 3 & $2\times2$ & $(337,14)$ & $(337,14)$ & $(337,14)$ & $(331,8)$ & $(331,8)$ & $(331,8)$ & $(331,8)$ & $(331,8)$ & $(331,8)$ & $(1\%,10\%)$ \\
+A3 & 2 & 3 & 混合 & $(327,6.5)$ & $(327,6.5)$ & $(327,6.5)$ & $(327,6.5)$ & $(327,6.5)$ & $(327,6.5)$ & $(324,5)$ & $(324,5)$ & $(324,5)$ & $(0.01\%,10\%)$ \\
+A4 & 2 & 10 & $4\times1$ & $(324,0)$ & $(324,0)$ & $(324,0)$ & $(324,0)$ & $(324,0)$ & $(324,0)$ & $(324,0)$ & $(324,0)$ & $(324,0)$ & $(10\%,10\%)$ \\
+A5 & 2 & 10 & $2\times2$ & $(337,21)$ & $(337,21)$ & $(337,21)$ & $(331,15)$ & $(331,15)$ & $(331,15)$ & $(331,15)$ & $(331,15)$ & $(331,15)$ & $(1\%,10\%)$ \\
+A6 & 2 & 10 & 混合 & $(327,6.5)$ & $(327,6.5)$ & $(327,6.5)$ & $(327,6.5)$ & $(327,6.5)$ & $(327,6.5)$ & $(324,5)$ & $(324,5)$ & $(324,5)$ & $(0.01\%,10\%)$ \\
+\midrule
+B1 & 4 & 3 & $4\times1$ & $(404,45)$ & $(404,45)$ & $(404,45)$ & $(397,45)$ & $(397,45)$ & $(397,45)$ & $(397,45)$ & $(397,45)$ & $(397,45)$ & $(1\%,10\%)$ \\
+B2 & 4 & 3 & $2\times2$ & $(427,25)$ & $(427,25)$ & $(427,25)$ & $(404,43)$ & $(404,43)$ & $(404,43)$ & $(404,43)$ & $(404,43)$ & $(404,43)$ & $(1\%,10\%)$ \\
+B3 & 4 & 3 & 混合 & $(406,11)$ & $(406,11)$ & $(406,11)$ & $(397,3.5)$ & $(397,3.5)$ & $(397,3.5)$ & $(397,3.5)$ & $(397,3.5)$ & $(397,3.5)$ & $(1\%,10\%)$ \\
+B4 & 4 & 10 & $4\times1$ & $(404,45)$ & $(404,45)$ & $(404,45)$ & $(397,45)$ & $(397,45)$ & $(397,45)$ & $(397,45)$ & $(397,45)$ & $(397,45)$ & $(1\%,10\%)$ \\
+B5 & 4 & 10 & $2\times2$ & $(427,25)$ & $(427,25)$ & $(427,25)$ & $(404,43)$ & $(404,43)$ & $(404,43)$ & $(404,43)$ & $(404,43)$ & $(404,43)$ & $(1\%,10\%)$ \\
+B6 & 4 & 10 & 混合 & $(406,11)$ & $(406,11)$ & $(406,11)$ & $(397,3.5)$ & $(397,3.5)$ & $(397,3.5)$ & $(397,3.5)$ & $(397,3.5)$ & $(397,3.5)$ & $(1\%,10\%)$ \\
+\midrule
+C1 & 8 & 3 & $4\times1$ & $(575,1310.87)$ & $(575,1310.87)$ & $(575,1310.87)$ & $(571,1261.37)$ & $(571,1211.62)$ & $(571,1211.62)$ & $(566,1523.62)$ & $(566,1469.12)$ & $(566,1469.12)$ & $(0.01\%,1\%)$ \\
+C2 & 8 & 3 & $2\times2$ & $(786,13.5)$ & $(786,13.5)$ & $(786,13.5)$ & $(786,13.5)$ & $(786,13.5)$ & $(786,13.5)$ & $(786,13.5)$ & $(786,13.5)$ & $(786,13.5)$ & $(10\%,10\%)^{\dagger}$ \\
+C3 & 8 & 3 & 混合 & $(809,79)$ & $(809,79)$ & $(809,79)$ & $(809,79)$ & $(809,79)$ & $(809,79)$ & $(809,79)$ & $(809,79)$ & $(809,79)$ & $(10\%,10\%)^{\dagger}$ \\
+C4 & 8 & 10 & $4\times1$ & $(575,1310.87)$ & $(575,1310.87)$ & $(575,1310.87)$ & $(571,1261.37)$ & $(571,1211.62)$ & $(571,1211.62)$ & $(566,1523.62)$ & $(566,1469.12)$ & $(566,1469.12)$ & $(0.01\%,1\%)$ \\
+C5 & 8 & 10 & $2\times2$ & $(565,236.5)$ & $(565,236.5)$ & $(565,236.5)$ & $(549,39.87)$ & $(549,39.87)$ & $(549,39.87)$ & $(544,86.87)$ & $(544,86.87)$ & $(544,86.87)$ & $(0.01\%,10\%)$ \\
+C6 & 8 & 10 & 混合 & $(570,13.62)$ & $(570,13.62)$ & $(570,13.62)$ & $(556,11.75)$ & $(556,11.75)$ & $(556,11.75)$ & $(553,11.75)$ & $(553,11.75)$ & $(553,11.75)$ & $(0.01\%,10\%)$ \\
+\midrule
+D1 & 16 & 3 & $4\times1$ & $(1068,523)$ & $(1068,523)$ & $(1068,523)$ & $(1068,523)$ & $(1068,523)$ & $(1068,523)$ & $(1068,523)$ & $(1068,523)$ & $(1068,523)$ & $(10\%,10\%)^{\dagger}$ \\
+D2 & 16 & 3 & $2\times2$ & $(1683,13.69)$ & $(1683,13.69)$ & $(1681.5,13.62)$ & $(1683,13.69)$ & $(1683,13.69)$ & $(1681.5,13.62)$ & $(1683,13.69)$ & $(1683,13.69)$ & $(1681.5,13.62)$ & $(10\%,0.01\%)^{\dagger}$ \\
+D3 & 16 & 3 & 混合 & $(1565,83.13)$ & $(1565,83.13)$ & $(1565,83.13)$ & $(1565,83.13)$ & $(1565,83.13)$ & $(1565,83.13)$ & $(1565,83.13)$ & $(1565,83.13)$ & $(1565,83.13)$ & $(10\%,10\%)^{\dagger}$ \\
+D4 & 16 & 10 & $4\times1$ & $(882,1311.12)$ & $(882,1294.47)$ & $(882,1294.47)$ & $(830,1641)$ & $(830,1584.25)$ & $(830,1584.25)$ & $(828,732)$ & $(828,694.06)$ & $(828,694.06)$ & $(0.01\%,1\%)$ \\
+D5 & 16 & 10 & $2\times2$ & $(885,455.35)$ & $(885,455.35)$ & $(885,455.35)$ & $(805,1881.81)$ & $(805,1821)$ & $(805,1821)$ & $(805,1881.81)$ & $(805,1821)$ & $(805,1821)$ & $(1\%,1\%)$ \\
+D6 & 16 & 10 & 混合 & $(870,1471.75)$ & $(870,1471.75)$ & $(870,1471.75)$ & $(817,1026.5)$ & $(817,981.62)$ & $(817,981.62)$ & $(810,978.37)$ & $(810,934.5)$ & $(810,934.5)$ & $(0.01\%,1\%)$ \\
+\midrule
+E1 & 50 & 3 & $4\times1$ & $(4133,1522.66)$ & $(4133,1522.66)$ & $(4133,1522.66)$ & $(4133,1522.66)$ & $(4133,1522.66)$ & $(4133,1522.66)$ & $(4133,1522.66)$ & $(4133,1522.66)$ & $(4133,1522.66)$ & $(10\%,10\%)^{\dagger}$ \\
+E2 & 50 & 3 & $2\times2$ & $(5587.84,20.54)$ & $(5587.84,20.54)$ & $(5587.84,20.54)$ & $(5587.84,20.54)$ & $(5587.84,20.54)$ & $(5587.84,20.54)$ & $(5587.84,20.54)$ & $(5587.84,20.54)$ & $(5587.84,20.54)$ & $(10\%,10\%)$ \\
+E3 & 50 & 3 & 混合 & $(5270,377.06)$ & $(5270,377.06)$ & $(5270,377.06)$ & $(5270,377.06)$ & $(5270,377.06)$ & $(5270,377.06)$ & $(5270,377.06)$ & $(5270,377.06)$ & $(5270,377.06)$ & $(10\%,10\%)^{\dagger}$ \\
+E4 & 50 & 10 & $4\times1$ & $(3358,258.15)$ & $(3358,258.15)$ & $(3358,258.15)$ & $(3358,258.15)$ & $(3358,258.15)$ & $(3358,258.15)$ & $(3358,258.15)$ & $(3358,258.15)$ & $(3358,258.15)$ & $(10\%,10\%)^{\dagger}$ \\
+E5 & 50 & 10 & $2\times2$ & $(4672.96,18.58)$ & $(4672.96,18.58)$ & $(4672.96,18.58)$ & $(4672.96,18.58)$ & $(4672.96,18.58)$ & $(4672.96,18.58)$ & $(4672.96,18.58)$ & $(4672.96,18.58)$ & $(4672.96,18.58)$ & $(10\%,10\%)^{\dagger}$ \\
+E6 & 50 & 10 & 混合 & $(3966,81.04)$ & $(3966,81.04)$ & $(3966,81.04)$ & $(3966,81.04)$ & $(3966,81.04)$ & $(3966,81.04)$ & $(3966,81.04)$ & $(3966,81.04)$ & $(3966,81.04)$ & $(10\%,10\%)^{\dagger}$ \\
+\midrule
+F1 & 75 & 3 & $4\times1$ & $(6664,2339.39)$ & $(6664,2140.31)$ & $(6664,2140.31)$ & $(6664,2339.39)$ & $(6664,2140.31)$ & $(6664,2140.31)$ & $(6664,2339.39)$ & $(6664,2140.31)$ & $(6664,2140.31)$ & $(10\%,1\%)^{\dagger}$ \\
+F2 & 75 & 3 & $2\times2$ & $(8331.07,13.62)$ & $(8331.07,13.62)$ & $(8331.07,13.62)$ & $(8331.07,13.62)$ & $(8331.07,13.62)$ & $(8331.07,13.62)$ & $(8331.07,13.62)$ & $(8331.07,13.62)$ & $(8331.07,13.62)$ & $(10\%,10\%)^{\dagger}$ \\
+F3 & 75 & 3 & 混合 & $(7341.91,99.03)$ & $(7341.91,99.03)$ & $(7341.91,99.03)$ & $(7341.91,99.03)$ & $(7341.91,99.03)$ & $(7341.91,99.03)$ & $(7341.91,99.03)$ & $(7341.91,99.03)$ & $(7341.91,99.03)$ & $(10\%,10\%)^{\dagger}$ \\
+F4 & 75 & 10 & $4\times1$ & $(4891,438.39)$ & $(4891,438.39)$ & $(4891,438.39)$ & $(4891,438.39)$ & $(4891,438.39)$ & $(4891,438.39)$ & $(4891,438.39)$ & $(4891,438.39)$ & $(4891,438.39)$ & $(10\%,10\%)^{\dagger}$ \\
+F5 & 75 & 10 & $2\times2$ & $(6756,33.24)$ & $(6756,33.24)$ & $(6756,33.24)$ & $(6756,33.24)$ & $(6756,33.24)$ & $(6756,33.24)$ & $(6756,33.24)$ & $(6756,33.24)$ & $(6756,33.24)$ & $(10\%,10\%)^{\dagger}$ \\
+F6 & 75 & 10 & 混合 & $(6204,157.85)$ & $(6204,157.85)$ & $(6204,157.85)$ & $(6204,157.85)$ & $(6204,157.85)$ & $(6204,157.85)$ & $(6204,157.85)$ & $(6204,157.85)$ & $(6204,157.85)$ & $(10\%,10\%)^{\dagger}$ \\
+\midrule
+G1 & 100 & 3 & $4\times1$ & $(8039,2057.96)$ & $(8039,2057.96)$ & $(8039,2057.84)$ & $(8039,2057.96)$ & $(8039,2057.96)$ & $(8039,2057.84)$ & $(8039,2057.96)$ & $(8039,2057.96)$ & $(8039,2057.84)$ & $(10\%,0.01\%)^{\dagger}$ \\
+G2 & 100 & 3 & $2\times2$ & $(10966.02,18.52)$ & $(10966.02,18.52)$ & $(10966.02,18.52)$ & $(10949.66,17.52)$ & $(10949.66,17.52)$ & $(10949.66,17.52)$ & $(10949.66,17.52)$ & $(10949.66,17.52)$ & $(10949.66,17.52)$ & $(1\%,10\%)^{\dagger}$ \\
+G3 & 100 & 3 & 混合 & $(10017,852.7)$ & $(10017,852.7)$ & $(10017,852.7)$ & $(10017,852.7)$ & $(10017,852.7)$ & $(10017,852.7)$ & $(10017,852.7)$ & $(10017,852.7)$ & $(10017,852.7)$ & $(10\%,10\%)^{\dagger}$ \\
+G4 & 100 & 10 & $4\times1$ & $(7021,1361.38)$ & $(7021,1361.38)$ & $(7021,1361.38)$ & $(7021,1361.38)$ & $(7021,1361.38)$ & $(7021,1361.38)$ & $(7021,1361.38)$ & $(7021,1361.38)$ & $(7021,1361.38)$ & $(10\%,10\%)^{\dagger}$ \\
+G5 & 100 & 10 & $2\times2$ & $(8924.96,21.52)$ & $(8924.96,21.52)$ & $(8924.96,21.52)$ & $(8924.96,21.52)$ & $(8924.96,21.52)$ & $(8924.96,21.52)$ & $(8924.96,21.52)$ & $(8924.96,21.52)$ & $(8924.96,21.52)$ & $(10\%,10\%)^{\dagger}$ \\
+G6 & 100 & 10 & 混合 & $(7942,109.26)$ & $(7942,109.26)$ & $(7942,109.26)$ & $(7942,109.26)$ & $(7942,109.26)$ & $(7942,109.26)$ & $(7942,109.26)$ & $(7942,109.26)$ & $(7942,109.26)$ & $(10\%,10\%)^{\dagger}$ \\
+\bottomrule
+\end{tabular}}
+\par
+{\footnotesize $^{\dagger}$ 所选阈值下，第一阶段达到限时仍未满足工期间隙。}
+\end{table}
+\end{landscape}
 \end{document}

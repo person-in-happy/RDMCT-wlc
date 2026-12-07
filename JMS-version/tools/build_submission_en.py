@@ -1,6 +1,5 @@
 """Build and verify the synchronized English JMS submission."""
 import argparse
-import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -100,7 +99,7 @@ def verify_translation(chinese, english):
     if set(labels(chinese)) != set(labels(english)) or len(labels(english)) != len(set(labels(english))):
         raise ValueError("The synchronized manuscript must preserve all unique source labels")
     refs = lambda t: set(re.findall(r"\\(?:eqref|ref)\{([^}]+)\}", t))
-    if refs(english) != refs(chinese) or refs(english) - set(labels(english)):
+    if refs(chinese) - refs(english) or refs(english) - set(labels(english)):
         raise ValueError("Missing or unresolved manuscript cross-reference")
     cn_equations, en_equations = [environments(t, "equation") for t in (chinese, english)]
     if cn_equations.keys() != en_equations.keys():
@@ -149,32 +148,31 @@ def verify_sources():
     chinese = (PAPER / "JMS_Review_CN.tex").read_text("utf-8")
     report = verify_translation(chinese, english)
     manifest = json.loads((ART / "manifest.json").read_text("utf-8"))
-    if [x["asset"] for x in manifest] != [name + ".pdf" for name in re.findall(GRAPHIC, english)]:
+    english_assets = [name + ".pdf" for name in re.findall(GRAPHIC, english)]
+    if len(english_assets) != len(re.findall(GRAPHIC, chinese)):
+        raise ValueError("The English and Chinese manuscripts include different numbers of artwork files")
+    if [x["asset"] for x in manifest] != english_assets:
         raise ValueError("English figure order does not match the artwork manifest")
-    schedules = json.loads((PAPER / "figures/table2_resources_20261201/manifest.json").read_text("utf-8"))
-    by_id = {x["id"]: x for x in schedules}
-    if list(by_id) != [x["case"] for x in manifest if "case" in x]:
-        raise ValueError("Gantt charts do not match the selected source schedules")
+    schedules = json.loads((PAPER / "figures/gantt_20261126/manifest.json").read_text("utf-8"))
+    by_size = {x["n"]: x for x in schedules}
+    if list(by_size) != [x["n"] for x in manifest if "n" in x]:
+        raise ValueError("Gantt charts do not match the batch sizes in the Chinese manuscript")
     for row in manifest:
         if sha(ART / row["asset"]) != row["sha256"] or sha(PAPER / row["source"]) != row["source_sha256"]:
             raise ValueError(f"Artwork fingerprint differs: {row['asset']}")
-        if "case" not in row:
+        if "n" not in row:
             continue
-        schedule = by_id[row["case"]]
+        schedule = by_size[row["n"]]
         if schedule["chart_sha256"] != row["source_sha256"]:
-            raise ValueError(f"Chinese chart differs: {row['case']}")
-        for key in ("schedule_sha256", "cmax", "equipment_end", "intervals"):
+            raise ValueError(f"Chinese chart differs for batch size {row['n']}")
+        for key in ("cmax", "equipment_end", "intervals"):
             if schedule[key] != row[key]:
-                raise ValueError(f"Schedule field {key} differs: {row['case']}")
-        for key in ("source", "certificate"):
-            if sha(PAPER / schedule[key]) != schedule[key + "_sha256"]:
-                raise ValueError(f"Invalid original {key}: {row['case']}")
-        path = PAPER / schedule["source"]
-        data = path.read_bytes()
-        if path.suffix == ".gz":
-            data = gzip.decompress(data)
-        if hashlib.sha256(data).hexdigest() != schedule["schedule_sha256"]:
-            raise ValueError(f"Schedule fingerprint differs: {row['case']}")
+                raise ValueError(f"Schedule field {key} differs for batch size {row['n']}")
+        for original, translated in (("source", "schedule"), ("certificate", "certificate")):
+            if (row[translated] != schedule[original]
+                    or row[translated + "_sha256"] != schedule[original + "_sha256"]
+                    or sha(PAPER / row[translated]) != row[translated + "_sha256"]):
+                raise ValueError(f"Invalid {translated} for batch size {row['n']}")
     report["artwork_sha256_verified"] = [r["asset"] for r in manifest]
     report["english_body_sha256"] = sha(PAPER / "submission/manuscript_body_en.tex")
     return report
@@ -211,11 +209,11 @@ def native_word_render():
 
 UPLOAD_GUIDE = """Journal of Manufacturing Systems | Research article
 
-The English manuscript PDF contains the article, its two appendices, the reference list and author declarations.
+The English manuscript PDF contains the article, the mixed-instance supply configurations in the experimental settings (Table 3), the appendix on the two-stage gap thresholds (Table A.1), the reference list and author declarations.
 
-For the editable manuscript, upload JMS_LaTeX_Source.zip as the LaTeX source. It includes the manuscript, the supplied Elsevier CAS double-column class and style, the email icon and all eight vector artwork files. To rebuild, extract the archive with its thumbnails directory intact and run pdfLaTeX three times on JMS_Submission_EN.tex. The references are embedded in the manuscript.
+For the editable manuscript, upload JMS_LaTeX_Source.zip as the LaTeX source. It includes the manuscript, the Elsevier CAS double-column class and style, and all vector artwork files. Extract the files into a single directory and run pdfLaTeX three times on JMS_Submission_EN.tex. The references are embedded in the manuscript.
 
-Figure3a.pdf and Figure3b.pdf are the two panels of Figure 3. Each remaining figure has one PDF artwork file. The individual artwork files are also available at the top level if the submission system requests them separately.
+There is one vector PDF for each numbered figure. The individual artwork files are also available at the top level if the submission system requests them separately.
 
 Cover_Letter.docx, Highlights.docx, Declaration_of_Interest.docx, Title_Page.docx and CRediT_Statement.docx are editable submission documents. Submission_Metadata.txt records the title, authors, correspondence details, abstract and keywords for entry in the submission system.
 
@@ -238,13 +236,20 @@ def pdf_signature(path):
 
 def verify_attachments():
     from xml.etree import ElementTree
-    names = re.findall(r"\\author(?:\[[^]]*\])?\{([^}]+)\}", (PAPER / (NAME + ".tex")).read_text("utf-8"))
+    manuscript = (PAPER / (NAME + ".tex")).read_text("utf-8")
+    names = re.findall(r"\\author(?:\[[^]]*\])?\{([^}]+)\}", manuscript)
     metadata = json.loads((PAPER / "submission/submission_metadata.json").read_text("utf-8"))
     if [f"{a['given_name']} {a['family_name']}" for a in metadata["authors"]] != names:
         raise ValueError("Editable document metadata do not match the manuscript authors")
     text_metadata = (OUT / "Submission_Metadata.txt").read_text("utf-8")
     if metadata["title"] not in text_metadata or any(n not in text_metadata for n in names):
         raise ValueError("The upload metadata do not match the article")
+    abstract = re.search(r"\\begin\{abstract\}(.*?)\\end\{abstract\}", manuscript, re.S)[1].strip()
+    # Match the plain-text conversion used by build_submission_documents.
+    abstract = (abstract.replace(r"$4\times1$", "4 × 1").replace(r"$2\times2$", "2 × 2")
+                .replace("~", " ").replace(r"\%", "%"))
+    if metadata["abstract"] != abstract or f"\nABSTRACT\n{abstract}\n" not in text_metadata:
+        raise ValueError("The upload abstract differs from the manuscript")
     for name in DOCUMENTS:
         with zipfile.ZipFile(OUT / name) as archive:
             if archive.testzip():
@@ -262,7 +267,7 @@ def package(pdf, *, rebuild_supplement=None):
     """Verify the source archive in an empty directory before publishing the upload ZIP.
 
     rebuild_supplement is accepted for older build callers. The present article
-    includes its supporting tables in its appendices.
+    includes its supporting tables in the article and its appendix.
     """
     verify_attachments()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -283,7 +288,7 @@ def package(pdf, *, rebuild_supplement=None):
         archive = stage / source_name
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as source:
             source.writestr(NAME + ".tex", flat)
-            for name in ("cas-dc.cls", "cas-common.sty", "thumbnails/cas-email.jpeg"):
+            for name in ("cas-dc.cls", "cas-common.sty"):
                 source.write(PAPER / name, name)
             for asset in assets:
                 source.write(ART / asset, asset)

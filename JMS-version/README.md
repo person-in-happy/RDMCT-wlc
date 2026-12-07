@@ -1,10 +1,15 @@
 # JMS 当前中文稿与实验入口
 
-中文审阅稿的正文、公式、表格和参考文献均在一个主文件中。当前配置 D 使用 Pjob 库存与 PW 对联合模型、非递减取片规则、100 s 非加工驻留与承片上限，以及包含装载锁复位的 10000 s 时域。另一份 `../JMS/` 稿件独立维护。[中文主稿](JMS_Review_CN.tex) · [审阅 PDF](JMS_Review_CN.pdf) · [2026 年 11 月 20 日中文源文件包](output/JMS_Review_CN_source_20261120.zip)
+四份稿件均以本目录的[中文主稿](JMS_Review_CN.tex)为准。正文表 3 给出混合实例的供片配置，表 4 报告 B6、D6 和 E6 的逐种子消融结果。横向附录表 A.1 列出 42 个实例在九组阈值下的目标对和入选阈值。
+
+| 期刊 | 中文审阅稿 | 英文投稿稿 | 投稿文件 |
+| --- | --- | --- | --- |
+| Journal of Manufacturing Systems | [PDF](JMS_Review_CN.pdf) · [中文源文件包](output/JMS_CN_submission_final.zip) | [PDF](JMS_Submission_EN.pdf) | [英文投稿包](output/submission/JMS_Submission_EN.zip) · [上传说明](output/submission/UPLOAD_README.txt) |
+| Computers & Industrial Engineering | [PDF](../cie/products/rdmct_cie_analysis_focused_zh.pdf) | [匿名 PDF](../cie/products/rdmct_cie_analysis_focused.pdf) | [英文投稿包](../cie/products/CIE_Submission.zip) · [上传说明](../cie/products/README.md) |
 
 ## 当前文档
 
-- 表3的两种批量、统一算例的四种目标方案，以及16片混合初始化和选割对照见[阈值与混合配方实验](results/mixed_controls_20261122/README_CN.md)。
+- 11 月 22 日的两种批量、四种目标方案及 16 片混合初始化和选割对照见[该批次的实验记录](results/mixed_controls_20261122/README_CN.md)。
 - 中文稿涉及工艺目标的实验采用[产品晶圆等待定义与结果索引](results/product_wait_20261122/README_CN.md)。其中列出按产品路线重算的历史排程、按新目标求解的对照及逐次运行记录。
 - [期刊实验命令与状态](JOURNAL_EXPERIMENT_COMMANDS.md)：当前补充实验、已完成结果和条件启动要求。
 - [期刊全文审查](JOURNAL_REVIEW_CN.md)：证据边界和待补事项。
@@ -35,12 +40,12 @@
 
 实验在可见前台终端启动，使用各命令文档指定的独立目录。先检查已有批次，避免重复启动；活动实验只读检查，恢复时保持原冻结配置。超时无可行解不是不可行性证明。
 
-从仓库根目录构建当前中文稿：
+从仓库根目录运行以下命令可重建中文稿 PDF 和中文源文件包，并在独立目录复编核验。
 
 ```powershell
-G:\conda\python.exe -X utf8 JMS-version/tools/build_model4_cn.py
+G:\conda\python.exe -X utf8 JMS-version/tools/build_submission_final_cn.py
 ```
 
-英文稿、Highlights 和英文投稿包已同步 11 月 29 日中文主稿。表 4 报告五种方法在配对时限内交付的排程，常规卸片下原有的七组比较见补充表 S1。英文包的构建入口为 `tools/build_submission_en.py --render-docx`。[英文稿](JMS_Submission_EN.tex) · [英文投稿包](output/submission/JMS_Submission_EN.zip) · [上传说明](output/submission/UPLOAD_README.txt) · [翻译记录](submission/README.md)
+从本目录运行 `python tools/build_submission_en.py --render-docx` 可生成英文投稿文件。译文和回译按当前中文稿核对。[英文源码](JMS_Submission_EN.tex) · [翻译与核验记录](submission/README.md)
 
 大型原始实验和冻结资产按原策略保留本地。整理稿件时保留原始证据和活动批次。

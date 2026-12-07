@@ -1,6 +1,6 @@
-# CIE anonymous source-bundle manifest
+# Historical CIE anonymous source-bundle manifest
 
-Freeze date: 2026-08-17 (Asia/Shanghai). The authoritative manuscript is the analysis-focused version.
+This manifest describes the version frozen on 17 August 2026. The [current manuscript index](README.md) lists the latest submission files and their upload roles.
 
 ## Main manuscript source
 
@@ -34,10 +34,6 @@ Every packaged member matched its authoritative source by SHA-256. The rebuilt 2
 
 Source files, figures, rebuilt PDF text, and PDF metadata were scanned for author names, affiliations, e-mail addresses, personal repository links, ORCID identifiers, and local drive paths. No identity leak was found.
 
-## Upload roles
+## August upload roles
 
-Upload `manuscript_analysis_focused_anonymous.pdf` as the anonymous manuscript, the main ZIP as its editable source, `highlights_analysis_focused.txt` as the separate Highlights file, `title_page.pdf` separately as the non-reviewer title page, and `rdmct_cie_supplement.pdf` as supplementary material. Use the supplement ZIP only when the submission system requests editable supplement source.
-
-Do not include title-page, cover-letter, metadata, Chinese-review, internal-audit, experiment-result, checkpoint, or log files in either anonymous source archive.
-
-The archives must be regenerated after any manuscript, bibliography, figure, supplement, or anonymous data-link change.
+The August release separated the anonymous manuscript and its editable sources from the identified title page. That release also included separate Highlights and a supplementary manuscript.

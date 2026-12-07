@@ -1,88 +1,183 @@
 {
-  "date": "2026-12-03",
-  "chinese_source_sha256": "df177985fa49f7dac3eff4e40664e9be1dec818ff54ea866519b3b946923e86f",
-  "english_source_sha256": "3fd1f56474c79827d7b38cfa63762579fe2684a29ae328a3a66fab1a83e225d5",
-  "english_pdf_sha256": "3a4036bb9127d4328289c01904e6ebd9b2cf28c13ff1c019fc412c4c6d78edb8",
-  "english_bundle_sha256": "67c7690140f33064ca0774ec2a59d41c3225e130f05f411ac9e3f5988d5bfe7d",
-  "english_pages": 21,
-  "english_abstract_words": 155,
+  "date": "2026-12-07",
+  "chinese_source_sha256": "ffbd681b2482115ba0ea88f5d365960da14637d16677818f69348f3ce8b888ad",
+  "english_source_sha256": "87dce6913434d3bc630c9a1a7406d999379a970288fc38b0ab758aa847f7e3b7",
+  "english_pdf_sha256": "c0e2ba74d9ccc347e86175ad1f710869a1b78b3d50125dd2f9db0c11d8f33c29",
+  "english_bundle_sha256": "4910e87ea47f8a96d0d168c6ffb82aeb2ac42bf40d341b5fc90f6c1bde5fb6e1",
+  "english_pages": 19,
+  "english_abstract_words": 219,
   "tables": {
     "tab:symbol-cn-a": [
       "1",
       3
     ],
     "tab:symbol-cn-b": [
-      "1",
-      3
-    ],
-    "tab:certified-grid-cn": [
       "2",
-      14
-    ],
-    "tab:mixed-ablation-cn": [
-      "3",
-      16
-    ],
-    "tab:matched-objectives-cn": [
-      "4",
-      17
-    ],
-    "tab:scale-review-cn": [
-      "5",
-      18
+      4
     ],
     "tab:comparison-cases-cn": [
+      "3",
+      13
+    ],
+    "tab:mixed-ablation-cn": [
+      "4",
+      14
+    ],
+    "tab:matched-objectives-cn": [
+      "5",
+      14
+    ],
+    "tab:scale-review-cn": [
+      "6",
+      15
+    ],
+    "tab:certified-grid-cn": [
       "A.1",
       19
-    ],
-    "tab:cut-settings-cn": [
-      "A.2",
-      20
-    ],
-    "tab:e6-windows-cn": [
-      "A.3",
-      20
-    ],
-    "tab:verified-seed-cn": [
-      "B.1",
-      20
-    ],
-    "tab:process-components-cn": [
-      "B.2",
-      20
     ]
   },
   "figures": 7,
-  "vector_artwork_files": 8,
-  "word_documents": [
-    {
-      "file": "Cover_Letter.docx",
-      "pages": 1
-    },
-    {
-      "file": "Highlights.docx",
-      "pages": 1
-    },
-    {
-      "file": "Declaration_of_Interest.docx",
-      "pages": 1
-    },
-    {
-      "file": "Title_Page.docx",
-      "pages": 1
-    },
-    {
-      "file": "CRediT_Statement.docx",
-      "pages": 1
-    }
-  ],
+  "vector_artwork_files": 7,
   "clean_source_build": true,
-  "layout": "All pages rendered. Table 2 landscape. Table 3 has three centered double-column panels. Table 4 centers case labels over four methods. All appendix tables checked.",
-  "schedules": [
-    "B4",
-    "D1",
-    "F3"
+  "layout": "Both abstracts fit on page 1. The full title fits on one line in the English running head. The English Figure 1 is on page 2 and the three full-width timelines are on pages 15 and 16. Table 3 is on page 13, Tables 4 and 5 on page 14 and Table 6 on page 15. References start on page 17 and finish on page 18. The 42 rows and note of Table A.1 fit on landscape page 19. All five highlights fit individually on one line in the editable English file. The cover letter and signature fit on one page.",
+  "schedule_batch_sizes": [
+    4,
+    16,
+    75
   ],
   "unresolved_references": false,
-  "latex_warnings": []
+  "latex_warnings": [],
+  "english_source_archive_sha256": "dea39a9623b63ae227aac3ac818034a5388c2693422af340688d5fb3160b80f2",
+  "appendix_grid_objective_pairs_checked": 378,
+  "appendix_grid_selected_threshold_pairs_checked": 42,
+  "body_link_to_appendix_table_pages": [
+    13
+  ],
+  "figure_caption_check": {
+    "english_captions_checked": 7,
+    "english_vector_artwork_checked": 7,
+    "chinese_vector_artwork_checked": 7,
+    "tool_attributions_in_captions_or_artwork": 0,
+    "english_ai_disclosure_page": 17,
+    "chinese_ai_disclosure_page": 14,
+    "watermark_annotations_in_either_manuscript": 0
+  },
+  "figure_pages": {
+    "1": 2,
+    "2": 4,
+    "3": 6,
+    "4": 6,
+    "5": 15,
+    "6": 16,
+    "7": 16
+  },
+  "chinese_pdf_sha256": "2cd501ae4091497a2294e2ef0ce53b28ea91ecbca2f107e66e380e252f3da9f5",
+  "chinese_bundle_sha256": "7467100b63f1470a4c93ccc47598e6d5746a6714662ac897a2d8a294d85e69d0",
+  "chinese_pages": 16,
+  "highlight_character_counts": [
+    82,
+    80,
+    82,
+    75,
+    85
+  ],
+  "word_attachments_pages": {
+    "Cover_Letter.docx": 1,
+    "Highlights.docx": 1,
+    "Declaration_of_Interest.docx": 1,
+    "Title_Page.docx": 1,
+    "CRediT_Statement.docx": 1
+  },
+  "abstract_count_method": "Whitespace-separated words in the plain text for the submission system.",
+  "english_abstract_words_tex_whitespace": 219,
+  "abstract_experiment_sentences_preserved": {
+    "baseline": "Files at start of the 2026-12-07 afternoon revision",
+    "english": 2,
+    "chinese": 2,
+    "comparison": "Verbatim in the respective sources. The full Chinese abstract also matches the author-revised source at the start of this round."
+  },
+  "english_abstract_matches_upload_metadata": true,
+  "chinese_translation": {
+    "file": "JMS_投稿信_亮点_摘要_中文译文.docx",
+    "sha256": "8fecc9804c3bf36bcc733e1ab48a523d114ce1bb48318d256cea4812ca4a7f9f",
+    "pages": 2,
+    "page_1": "Cover letter",
+    "page_2": "Abstract and highlights"
+  },
+  "chinese_figure_pages": {
+    "1": 1,
+    "2": 3,
+    "3": 5,
+    "4": 5,
+    "5": 12,
+    "6": 13,
+    "7": 13
+  },
+  "chinese_table_pages": {
+    "1": 2,
+    "2": 3,
+    "3": 10,
+    "4": 11,
+    "5": 11,
+    "6": 12,
+    "A.1": 16
+  },
+  "chinese_body_link_to_appendix_table_pages": [
+    10
+  ],
+  "appendix_grid_check_basis": "Numerical comparison on 2026-12-06. The current 2026-12-07 English and Chinese sources match their pre-revision text after the abstract, including the appendix.",
+  "abstract_and_running_title": {
+    "english_running_title_matches_full_title": true,
+    "chinese_source_byte_identical_to_author_revision": true,
+    "english_text_after_abstract_unchanged": true
+  },
+  "highlights_include_experimental_results": false,
+  "raster_comparison_to_start_of_revision": {
+    "baseline": "PDF files at the beginning of the 2026-12-07 afternoon revision, after the author edited the Chinese abstract",
+    "english_changed_pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "chinese_changed_pages": [],
+    "method": "Compared corresponding pages rendered by PyMuPDF at 72 dpi. Reviewed both full-document contact sheets and the first-page and attachment renders."
+  },
+  "upload_bundle_matches_individual_files": true,
+  "upload_bundle_file_count": 16,
+  "cover_example": {
+    "source_table": "6",
+    "instances": [
+      "F3",
+      "F6"
+    ],
+    "products": 75,
+    "cleaning_threshold_cycles": [
+      3,
+      10
+    ],
+    "batch_makespan_s": [
+      7341.91,
+      6204
+    ],
+    "largest_within_recipe_nonprocessing_residence_range_s": [
+      13,
+      17
+    ]
+  }
 }

@@ -1,18 +1,25 @@
-"""Draw the three publication Gantt charts from validated schedule events."""
+"""Build the seven current bilingual figures, including the three validated schedules."""
 import json
 import math
 import os
+from collections import Counter
 from pathlib import Path
 import shutil
 import sys
+from tempfile import TemporaryDirectory
+
+import pymupdf
 
 import render_submission_figures_en as english
 from current_defaults_swimlane import build
 from render_huber_gantt_cn import LEGEND_LABELS, draw, plt, read, sha
+from render_revision_figures import ORIGINAL, REVISION, center_aligner
 
 PAPER = Path(__file__).resolve().parents[1]
 EXPERIMENT = PAPER / "results/chamber_wait_20261126"
 OUTPUT = PAPER / "figures/gantt_20261126"
+CURRENT = PAPER / "figures/submission_en_current"
+MIRROR = PAPER.parent / "cie/products/figures_current"
 SCHEDULES = {
     4: EXPERIMENT / "holding_tiebreak/n4/schedule.json",
     16: EXPERIMENT / "holding_tiebreak/n16/schedule.json",
@@ -27,7 +34,7 @@ LABELS = LEGEND_LABELS | {
 }
 
 
-def render_schedule(n, source):
+def render_schedule(n, source, number):
     certificate = source.with_name("evidence.json")
     proof = read(certificate)
     data = read(source)
@@ -48,9 +55,62 @@ def render_schedule(n, source):
     }
     record = {"summary": summary, "replay": proof["physical_validation"], "display": {"intervals": len(bars)}}
     target = OUTPUT / f"fig_schedule_n{n}_square_cn.pdf"
-    result = draw(record, target=target, legend_labels=LABELS, terminal_labels=("末片回片", "设备释放"))
+    result = draw(record, target=target, legend_labels=LABELS, terminal_labels=("末片回片", "设备释放"),
+                  full_width=True)
+    translated = {key: english.ACTIONS.get(label, label) for key, label in LABELS.items()}
+    translated.update({key: english.ACTIONS[key] for key in ("4×1加工", "2×2加工", "清洁")})
+    english_chart = draw(record, target=CURRENT / f"Figure{number}.pdf", full_width=True,
+                         legend_labels=translated, terminal_labels=("Return", "Release"),
+                         lane_labels=english.LANES, axis_labels=("Time (s)", "Resource"))
+    assert all(label.isascii() or "×" in label for row in english_chart["legend_rows"] for label in row)
     result["metrics"] = measured
-    return result
+    return result, english_chart
+
+
+def topology(source, target):
+    """Rearrange the existing vector legend without changing typefaces, strokes or arrowheads."""
+    drawing = source.read_bytes()
+    with pymupdf.open(stream=drawing, filetype="pdf") as src:
+        width = src[0].rect.width
+        original_spans = [span for span, _ in english.spans(src[0])]
+        labels = sorted((span for span in original_spans if span["bbox"][1] > 146),
+                        key=lambda span: (round(span["bbox"][1]), span["bbox"][0]))
+    assert len(labels) in (4, 5)
+    # Each symbol and its lettering are independent original vector fragments.
+    # Space the four route keys in reading order; reserve row two for the escort note.
+    text_rects = [pymupdf.Rect(span["bbox"]) + (-.18, -.18, .18, .18) for span in labels]
+    symbol_rects = [pymupdf.Rect(x, y - 2.35, x + 12.2, y + 2.35)
+                    for y in (151.10, 157.81) for x in (13.85, 102.70)]
+    if len(labels) == 5:
+        symbol_rects.append(pymupdf.Rect(4.50, 163.4, 11.55, 168.3))
+    widths = [s.width + 1.6 + t.width for s, t in zip(symbol_rects, text_rects)]
+    gap = min(8.0, (width - 3 - sum(widths[:4])) / 3)
+    assert gap >= 1.25
+    with pymupdf.open(stream=drawing, filetype="pdf") as original, pymupdf.open() as out:
+        page = out.new_page(width=width, height=155.2 if len(labels) == 4 else 163.5)
+
+        def place(rect, left, top):
+            dest = pymupdf.Rect(left, top, left + rect.width, top + rect.height)
+            page.show_pdf_page(dest, original, 0, clip=rect)
+
+        place(pymupdf.Rect(0, 0, width, 146), 0, 0)
+        left = (width - sum(widths[:4]) - gap * 3) / 2
+        for i, (symbol, label) in enumerate(zip(symbol_rects, text_rects)):
+            center = 150.7 if i < 4 else 158.5
+            if i == 4:
+                left = (width - widths[i]) / 2
+            place(symbol, left, center - symbol.height / 2)
+            place(label, left + symbol.width + 1.6, center - label.height / 2)
+            left += widths[i] + gap
+        new_spans = [span for span, _ in english.spans(page)]
+        assert Counter(span["text"] for span in new_spans) == Counter(span["text"] for span in original_spans)
+        assert all(page.rect.contains(pymupdf.Rect(span["bbox"])) for span in new_spans)
+        def body_labels(items):
+            return Counter((span["text"], tuple(round(v, 2) for v in span["bbox"]))
+                           for span in items if span["bbox"][1] < 146)
+
+        assert body_labels(new_spans) == body_labels(original_spans)
+        out.save(target, garbage=4, deflate=True, no_new_id=True)
 
 
 def main():
@@ -58,36 +118,40 @@ def main():
     plt.rcParams.update({"font.sans-serif": ["Microsoft YaHei", "SimHei", "DejaVu Sans"],
                          "axes.unicode_minus": False, "pdf.fonttype": 42})
     OUTPUT.mkdir(exist_ok=True)
-    charts = [render_schedule(n, source) for n, source in SCHEDULES.items()]
+    CURRENT.mkdir(exist_ok=True)
+    MIRROR.mkdir(exist_ok=True)
+    sources = []
+    with TemporaryDirectory() as temp:
+        for i, name in enumerate(("fig_system_pjob_cn.pdf", "fig_single_source_pjob_cn.pdf"), 1):
+            corrected = Path(temp) / name
+            center_aligner(ORIGINAL / name, corrected)
+            topology(corrected, REVISION / name)
+            topology(english.OUTPUT / f"Figure{i}.pdf", CURRENT / f"Figure{i}.pdf")
+            sources.append(REVISION / name)
+    for i, original, name in ((3, 3, "fig_chain_cn_nature.pdf"), (4, 5, "fig_parallel_cn_nature.pdf")):
+        shutil.copyfile(english.OUTPUT / f"Figure{original}.pdf", CURRENT / f"Figure{i}.pdf")
+        sources.append(english.COMPACT / name)
+    charts, bilingual = [], []
+    for number, (n, source) in enumerate(SCHEDULES.items(), 5):
+        chart, translated = render_schedule(n, source, number)
+        charts.append(chart)
+        bilingual.append(translated)
+        sources.append(OUTPUT / chart["chart"])
     (OUTPUT / "manifest.json").write_text(json.dumps(charts, ensure_ascii=False, indent=2) + "\n", "utf-8")
-    english_manifest = english.OUTPUT / "manifest.json"
-    if not english_manifest.exists():
-        english.main()
-    else:
-        # The other figures have separate sources, including a native English Pareto plot.
-        figures = {}
-        schedules = {}
-        artifacts = {}
-        for number, chart in enumerate(charts, 7):
-            figures[number] = english.render(number, OUTPUT / chart["chart"], english.LANES | english.ACTIONS)
-            assert figures[number]["source_sha256"] == chart["chart_sha256"]
-            schedules[chart["n"]] = {key: chart[key] for key in (
-                "n", "source", "source_sha256", "certificate", "certificate_sha256", "intervals",
-                "events", "cmax", "equipment_end", "secondary")}
-            schedules[chart["n"]].update(figure=number, intervals_unchanged=True,
-                                          legend_columns=4, single_column=True)
-            for suffix in ("pdf", "png", "svg"):
-                asset = english.OUTPUT / f"Figure{number}.{suffix}"
-                artifacts[asset.name] = sha(asset)
-        manifest = read(english_manifest)
-        manifest["figures"] = [figures.get(item["figure"], item) for item in manifest["figures"]]
-        manifest["schedules"] = [schedules.get(item["n"], item) for item in manifest["schedules"]]
-        manifest["artifacts"].update(artifacts)
-        english_manifest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    cie = PAPER.parent / "cie/products/figures_current"
-    for number, chart in enumerate(charts, 7):
-        for source in (OUTPUT / chart["chart"], english.OUTPUT / f"Figure{number}.pdf"):
-            shutil.copyfile(source, cie / source.name)
+    manifest = []
+    for number, source in enumerate(sources, 1):
+        asset = CURRENT / f"Figure{number}.pdf"
+        entry = dict(asset=asset.name, source=source.relative_to(PAPER).as_posix(),
+                     source_sha256=sha(source), sha256=sha(asset))
+        if number >= 5:
+            chart = bilingual[number - 5]
+            entry.update(schedule=chart["source"], schedule_sha256=chart["source_sha256"])
+            entry.update({k: chart[k] for k in ("n", "certificate", "certificate_sha256", "cmax",
+                          "equipment_end", "secondary", "intervals", "events", "legend_rows", "figure_size_inches")})
+        manifest.append(entry)
+        for item in (asset, source):
+            shutil.copyfile(item, MIRROR / item.name)
+    (CURRENT / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", "utf-8")
 
 
 if __name__ == "__main__":

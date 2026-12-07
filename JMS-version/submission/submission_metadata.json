@@ -25,7 +25,7 @@
     }
   ],
   "affiliation": "Department of Control Science and Engineering, University of Science and Technology Beijing, No. 30 Xueyuan Road, Haidian District, Beijing 100083, China",
-  "abstract": "Rotating-chamber cluster tools must meet high throughput targets while maintaining stable processing conditions. Processes that require every chamber position to be occupied use physical auxiliary wafers to fill vacancies. Coordinating these wafers with product wafers becomes more difficult when recipes use different processing modes. We develop a bi-objective scheduling model for a dual-source mixed-flow cluster tool and a solution method that starts from a structured feasible schedule. The method adds variable-role features and candidate-cut reranking to reinforcement-learning-based cut selection. Within a limited computational budget, it first reduces batch makespan and then improves the process objective subject to the resulting makespan bound. The method reaches the makespan lower bound for some small instances. For some mixed-recipe instances, it improves the process objective at the same makespan. Ablation experiments and a decomposition of the process objective show how the algorithm components and scheduling decisions affect these outcomes. Gantt charts illustrate the resulting schedules at different batch sizes.",
+  "abstract": "To meet the throughput demands of advanced wafer fabrication, a scheduler for a rotating-chamber cluster tool must find, within a limited computing budget, a sequence of operations that completes batches quickly while keeping the processing rhythm consistent for wafers of the same recipe. When a process requires every chamber position to be occupied, reusable auxiliary wafers fill vacancies in product loads and occupy all positions during cleaning. Multi-position rotating chambers and multi-arm robots support both parallel and chain processing. These modes require different pickup and placement sequences, which complicates coordination between the robots and the other modules. We therefore formulate a lexicographic mixed-integer model that jointly schedules wafer pairing, robot transfers and chamber cleaning. A hierarchically refined schedule provides a feasible starting point for the first stage, which uses reinforcement learning to select cutting planes in the search for a shorter batch makespan. Within the resulting makespan upper bound, the second stage minimizes process cost, accounting for mean nonprocessing residence time in the chamber, the largest within-recipe range of these times and the production cycles forgone by cleaning early. The algorithm reached the makespan lower bound on some small instances and reduced the process objective at the same makespan on some mixed-recipe instances. In fixed-time ablations, hierarchical refinement of the initial schedule improved both objectives on some mixed-recipe instances.",
   "keywords": [
     "Cluster tools",
     "Dual-source mixed flow",
@@ -37,15 +37,17 @@
   "funding": "This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.",
   "competing_interests": "The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.",
   "highlights": [
-    "Reusable auxiliary wafers link chamber cleaning to product transfers.",
-    "With a shared makespan schedule, staged search improved 4 of 7 process scores.",
-    "In 16-wafer trials, refining the initial schedule cut mean makespan by 38 s.",
-    "Fewer cleanings shortened the 75-wafer schedule but widened the residence range."
+    "The model tracks auxiliary wafers reused for both full chamber loads and cleaning.",
+    "Two-wafer units represent parallel loads and pairs retained across chain cycles.",
+    "The initial search refines transfers while preserving wafer pairs and cycle types.",
+    "A learned policy uses variable roles to select cuts in the makespan search.",
+    "The second stage weighs wafer residence and early cleaning within the makespan bound."
   ],
   "highlight_character_counts": [
-    69,
-    78,
-    76,
-    80
+    82,
+    80,
+    82,
+    75,
+    85
   ]
 }
